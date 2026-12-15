@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BAR 台工作圖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* 版面：上面是倒數與三欄「昨天、今天、接下來」，中間一棵泡泡樹，點泡泡在下方開六格；沿用記憶中心全案筆記的藍圖草稿感 */
+:root{
+  --paper:#f3f6fb; --card:#ffffff; --ink:#16306b; --text:#1b2437; --mute:#566381;
+  --line:#aebcd8; --grid:rgba(22,48,107,.075); --red:#cf3327; --redsoft:rgba(207,51,39,.09);
+  --inksoft:rgba(22,48,107,.07); --done:#8a96b0;
+  --f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f2c66; --card:#15387d; --ink:#dfe9ff; --text:#f2f6ff; --mute:#b1c3ea;
+    --line:#5676ba; --grid:rgba(223,233,255,.08); --red:#ff9384; --redsoft:rgba(255,147,132,.14);
+    --inksoft:rgba(223,233,255,.09); --done:#8fa5d6; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f2c66; --card:#15387d; --ink:#dfe9ff; --text:#f2f6ff; --mute:#b1c3ea;
+  --line:#5676ba; --grid:rgba(223,233,255,.08); --red:#ff9384; --redsoft:rgba(255,147,132,.14);
+  --inksoft:rgba(223,233,255,.09); --done:#8fa5d6; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font-family:var(--f);font-size:16px;line-height:1.7;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+button{font-family:var(--f);color:inherit}
+.num{font-variant-numeric:tabular-nums}
+a{color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+/* 頁首 */
+.top{position:relative;border-bottom:1.5px solid var(--ink);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px}
+.in{max-width:1180px;margin:0 auto;padding:0 24px}
+.top .in{padding-top:32px;padding-bottom:24px}
+.sheet{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);letter-spacing:.04em}
+.sheet b{font-weight:500;color:var(--ink)}
+h1{font-size:clamp(30px,5vw,48px);font-weight:900;line-height:1.2;color:var(--ink);margin-top:8px;text-wrap:balance}
+.h1sub{font-size:15px;color:var(--mute);margin-top:4px}
+.verdict{margin-top:24px;display:flex;flex-wrap:wrap;gap:16px;align-items:stretch}
+.count{border:1.5px solid var(--ink);background:var(--card);padding:8px 16px 12px;min-width:136px}
+.count small{display:block;font-size:13px;color:var(--mute)}
+.count strong{display:block;font-size:56px;font-weight:900;line-height:1;color:var(--red)}
+.count span{font-size:14px;font-weight:700;color:var(--ink)}
+.one{flex:1 1 320px;font-size:clamp(17px,2.1vw,21px);font-weight:700;line-height:1.6;align-self:center;max-width:30em}
+.one em{font-style:normal;color:var(--red);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+
+/* 每日時間軸：一天一格 */
+.days{margin-top:24px;overflow-x:auto}
+.days ol{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(44px,1fr);gap:0;padding:0;margin:0;list-style:none;min-width:max-content;border:1.5px solid var(--ink);background:var(--card)}
+.days li{border-left:1px solid var(--line);padding:4px 2px 6px;text-align:center;font-size:12px;color:var(--mute);line-height:1.35}
+.days li:first-child{border-left:0}
+.days li b{display:block;font-size:13px;font-weight:700;color:var(--ink)}
+.days li i{display:block;font-style:normal;min-height:17px;font-weight:700;color:var(--ink)}
+.days li.past{background:var(--inksoft)}
+.days li.today{background:var(--ink)}
+.days li.today,.days li.today b,.days li.today i{color:var(--paper)}
+.days li.key b,.days li.key u{color:var(--red)}
+.days li u{display:block;text-decoration:none;font-size:11px;font-weight:700;min-height:15px}
+.days li.today u{color:var(--paper)}
+.days li.setup{box-shadow:inset 0 -4px 0 var(--red)}
+.cap{font-size:13px;color:var(--mute);margin-top:8px}
+
+/* 區塊 */
+section{padding:48px 0 0}
+.shead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;border-bottom:1.5px solid var(--ink);padding-bottom:8px;margin-bottom:24px}
+.shead .no{font-size:13px;font-weight:700;color:var(--red);letter-spacing:.08em}
+h2{font-size:24px;font-weight:900;color:var(--ink);line-height:1.3}
+.shead p{font-size:14px;color:var(--mute)}
+
+/* 三欄 */
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.col{border:1.5px solid var(--ink);background:var(--card);padding:16px}
+.col.alert{border-color:var(--red);background:linear-gradient(var(--redsoft),var(--redsoft)),var(--card)}
+.col h3{font-size:16px;font-weight:900;color:var(--ink);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.col.alert h3{color:var(--red)}
+.col h3 span{font-size:13px;font-weight:700}
+.col ul{margin-top:8px;display:grid;gap:8px}
+.col li{font-size:15px;line-height:1.55;padding-top:8px;border-top:1px dashed var(--line)}
+.col li small{display:block;font-size:13px;color:var(--mute)}
+.col .none{font-size:14px;color:var(--mute);margin-top:8px}
+.pill{display:inline-block;font-size:12px;font-weight:700;line-height:1;padding:4px 6px;border:1px solid currentColor;margin-right:6px;vertical-align:2px;white-space:nowrap}
+.pill.late{color:var(--red)}
+.pill.wait{color:var(--ink)}
+.pill.ok{color:var(--done)}
+
+/* 先後順序 */
+.grp{border:1.5px solid var(--ink);background:var(--card);margin-top:16px}
+.grp:first-child{margin-top:0}
+.grp.alert{border-color:var(--red)}
+.ghead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;padding:12px 16px;border-bottom:1.5px solid var(--ink);background:var(--inksoft)}
+.grp.alert .ghead{border-color:var(--red);background:var(--redsoft)}
+.ghead h3{font-size:18px;font-weight:900;color:var(--ink)}
+.grp.alert .ghead h3{color:var(--red)}
+.ghead span{font-size:13px;font-weight:700;color:var(--mute)}
+.orow{display:grid;grid-template-columns:36px 28px 1fr;gap:8px;padding:10px 16px;border-top:1px dashed var(--line);align-items:start}
+.orow:first-of-type{border-top:0}
+.orow .rank{font-size:18px;font-weight:900;color:var(--ink);line-height:1.6;text-align:right}
+.orow input{width:22px;height:22px;margin:4px 0 0;accent-color:var(--ink);cursor:pointer}
+.orow input:disabled{cursor:not-allowed}
+.orow label{font-size:16px;line-height:1.55;cursor:pointer;overflow-wrap:anywhere;font-weight:500}
+.orow small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.orow .tap{display:grid;place-items:start center;min-height:44px}
+.orow.busy{opacity:.55}
+.pill.sug{color:var(--mute)}
+.rule{font-size:14px;color:var(--mute);margin-bottom:16px}
+
+
+/* 細節收摺 */
+.more{margin-top:4px}
+.more summary{display:inline-flex;align-items:center;min-height:32px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::before{content:"＋";display:inline-grid;place-items:center;width:20px;height:20px;margin-right:6px;border:1.5px solid var(--ink);font-size:13px;line-height:1}
+.more[open] summary::before{content:"－"}
+.more .lines{margin-top:4px;padding:8px 12px;border-left:2px solid var(--line);background:var(--inksoft)}
+.more .lines p{font-size:14px;line-height:1.7;color:var(--text);overflow-wrap:anywhere;user-select:text}
+.more .lines p+p{margin-top:4px}
+
+/* 泡泡樹 */
+.tree{position:relative;padding:8px 0 0}
+.tree svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.tree svg.wires path{fill:none;stroke:var(--line);stroke-width:1.5}
+.rootrow{display:flex;justify-content:center;position:relative;z-index:1}
+.branches{display:flex;gap:8px;margin-top:56px;position:relative;z-index:1;align-items:flex-start}
+.branch{display:flex;flex-direction:column;align-items:center;min-width:112px}
+.leaves{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 8px;margin-top:56px}
+.bub{appearance:none;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;width:96px;text-align:center}
+.bub .disc{position:relative;width:88px;height:88px;border-radius:50%;background:var(--card);display:grid;place-items:center;transition:transform .15s}
+.bub:hover .disc{transform:translateY(-2px)}
+.bub .disc svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.bub .disc circle{fill:none;stroke-width:5}
+.bub .disc .trk{stroke:var(--line)}
+.bub .disc .arc{stroke:var(--ink);stroke-linecap:round}
+.bub.late .disc .arc{stroke:var(--ink)}
+.bub .disc b{position:relative;font-size:15px;font-weight:900;color:var(--ink);line-height:1.25;padding:0 8px}
+.bub .frac{font-size:13px;font-weight:700;color:var(--ink)}
+.bub .flag{font-size:12px;font-weight:700;line-height:1;padding:3px 5px;border:1px solid var(--line);color:var(--mute);min-height:20px}
+.bub.late .flag{border-color:var(--red);color:var(--red);background:var(--redsoft)}
+.bub.alldone .flag{border-color:var(--done);color:var(--done)}
+.bub.sel .disc{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink)}
+.bub.mid{width:112px}
+.bub.mid .disc{width:104px;height:104px;background:var(--inksoft)}
+.bub.mid .disc b{font-size:19px}
+.bub.root{width:160px;cursor:default}
+.bub.root .disc{width:136px;height:136px;background:var(--ink)}
+.bub.root .disc b{color:var(--paper);font-size:26px}
+.bub.root .disc .trk{stroke:var(--line)}
+.bub.root .disc .arc{stroke:var(--red)}
+.bub.root:hover .disc{transform:none}
+
+/* 六格 */
+.detail{margin-top:32px;border:1.5px solid var(--ink);background:var(--card)}
+.dhead{padding:16px 16px 12px;border-bottom:1.5px solid var(--ink);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.dhead h3{font-size:22px;font-weight:900;color:var(--ink)}
+.dhead p{font-size:14px;color:var(--mute)}
+.six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cell{padding:16px;border-top:1px solid var(--line);border-left:1px solid var(--line);min-width:0}
+.cell:nth-child(-n+3){border-top:0}
+.cell:nth-child(3n+1){border-left:0}
+.cell h4{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--red);letter-spacing:.06em}
+.cell .none{font-size:14px;color:var(--mute)}
+.cell dl{margin:0;font-size:15px}
+.cell dt{font-size:13px;color:var(--mute);margin-top:8px}
+.cell dt:first-child{margin-top:0}
+.cell dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.item{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:8px 0;border-top:1px dashed var(--line);align-items:start}
+.item:first-of-type{border-top:0;padding-top:0}
+.item input{width:22px;height:22px;margin:3px 0 0;accent-color:var(--ink);cursor:pointer}
+.item input:disabled{cursor:not-allowed}
+.item label{font-size:15px;line-height:1.55;cursor:pointer;overflow-wrap:anywhere}
+.item small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.item.done label{color:var(--done);text-decoration:line-through}
+.item.done small{text-decoration:none}
+.item.busy{opacity:.55}
+.item .tap{display:grid;place-items:start center;min-height:44px}
+
+
+
+/* 分頁按鈕 */
+.nav{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1.5px solid var(--ink)}
+.nav .in{display:flex;gap:8px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+.nav a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:var(--card);font-size:15px;font-weight:700;text-decoration:none;color:var(--ink)}
+.nav a:hover{background:var(--inksoft)}
+section,.subhead{scroll-margin-top:72px}
+.subhead{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin:48px 0 16px;padding-top:24px;border-top:1.5px dashed var(--line)}
+.subhead h3{font-size:22px;font-weight:900;color:var(--ink)}
+.subhead p{font-size:14px;color:var(--mute)}
+/* 六格收摺 */
+.dtoggle{appearance:none;border:0;background:none;padding:0;width:100%;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.dtoggle .arrow{flex:0 0 auto;font-size:14px;font-weight:700;color:var(--ink);border:1.5px solid var(--ink);padding:6px 12px;min-height:36px;display:inline-flex;align-items:center}
+.detail.closed .dhead{border-bottom:0}
+.li2{padding:6px 0;border-top:1px dashed var(--line);font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+.li2:first-of-type{border-top:0;padding-top:0}
+.li2 small{display:block;font-size:13px;color:var(--mute)}
+.li2.done span{color:var(--done);text-decoration:line-through}
+.chk{margin:0;padding:0;list-style:none}
+.chk li{font-size:15px;line-height:1.6;padding:4px 0 4px 16px;position:relative;overflow-wrap:anywhere}
+.chk li::before{content:"";position:absolute;left:0;top:13px;width:7px;height:7px;border:1.5px solid var(--red)}
+.chk li small{color:var(--mute);font-size:13px}
+
+/* 帶逛路線 */
+.route{list-style:none;margin:0;padding:0;counter-reset:none}
+.stop{display:grid;grid-template-columns:56px 1fr;gap:0 16px;position:relative}
+.stop:not(:last-child)::before{content:"";position:absolute;left:27px;top:56px;bottom:0;border-left:1.5px dashed var(--ink)}
+.stop .dot2{width:56px;height:56px;border:1.5px solid var(--ink);border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:22px;font-weight:900;color:var(--ink)}
+.stop .card{border:1.5px solid var(--ink);background:var(--card);margin-bottom:24px;min-width:0}
+.stop .shd{padding:12px 16px;border-bottom:1.5px solid var(--ink);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.stop .shd h3{font-size:19px;font-weight:900;color:var(--ink)}
+.stop .shd p{font-size:14px;color:var(--mute)}
+.stop .flds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.stop .f{padding:12px 16px;border-top:1px solid var(--line);min-width:0}
+.stop .f:nth-child(-n+2){border-top:0}
+.stop .f:nth-child(2n){border-left:1px solid var(--line)}
+.stop .f h4{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--red);letter-spacing:.06em}
+.stop .f p{font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.stop .f.wide{grid-column:1/-1;border-left:0}
+.stop .src{padding:8px 16px;border-top:1px dashed var(--line);font-size:13px;color:var(--mute)}
+@media (max-width:860px){.stop .flds{grid-template-columns:1fr}.stop .f:nth-child(2n){border-left:0}.stop .f:nth-child(2){border-top:1px solid var(--line)}}
+
+
+/* 逐站準備與費用（12/15） */
+.prep .note{font-size:15px;line-height:1.7;margin-bottom:16px}
+.tbl{width:100%;border-collapse:collapse;background:var(--card);border:1.5px solid var(--ink);font-size:15px;margin-bottom:8px}
+.tbl th,.tbl td{border-top:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;line-height:1.55}
+.tbl th{color:var(--ink);font-weight:700;font-size:13px;letter-spacing:.04em;border-top:0;border-bottom:1.5px solid var(--ink)}
+.tbl td.n,.tbl th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl tr.sum td{border-top:1.5px solid var(--ink);font-weight:700;color:var(--ink)}
+.tbl small{color:var(--mute);font-size:13px}
+.tblwrap{overflow-x:auto;margin-bottom:24px}
+
+/* 還欠缺 */
+.owed{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.who{border:1.5px solid var(--ink);background:var(--card);padding:16px}
+.who h3{font-size:17px;font-weight:900;color:var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.who h3 span{font-size:13px;color:var(--red);font-weight:700;white-space:nowrap}
+.who li{font-size:15px;line-height:1.55;padding-top:8px;margin-top:8px;border-top:1px dashed var(--line)}
+.who li small{display:block;font-size:13px;color:var(--mute)}
+
+/* 狀態列與頁尾 */
+.status{margin-top:16px;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--done);margin-right:6px}
+.status.live .dot{background:var(--ink)}
+.status.err .dot{background:var(--red)}
+.status button{border:1.5px solid var(--ink);background:var(--card);font-size:13px;font-weight:700;padding:8px 12px;min-height:44px;cursor:pointer}
+footer{margin-top:64px;border-top:1.5px solid var(--ink);padding:24px 0 64px;font-size:14px;color:var(--mute)}
+footer p+p{margin-top:8px}
+footer strong{color:var(--ink)}
+
+@media (max-width:860px){
+  .three{grid-template-columns:1fr}
+  .six{grid-template-columns:1fr}
+  .cell,.cell:nth-child(-n+3){border-left:0;border-top:1px solid var(--line)}
+  .cell:first-child{border-top:0}
+  .branches{flex-direction:column;align-items:stretch;gap:32px;margin-top:40px}
+  .branch{align-items:flex-start;flex-direction:row;gap:16px;border-top:1px dashed var(--line);padding-top:16px}
+  .leaves{margin-top:0;justify-content:flex-start;flex:1}
+  .tree svg.wires{display:none}
+  .in{padding:0 16px}
+}
+@media (max-width:420px){
+  .branch{flex-direction:column;align-items:center}
+  .leaves{justify-content:center}
+  .count strong{font-size:44px}
+}
+@media (prefers-reduced-motion:reduce){.bub .disc{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="sheet"><b>工作圖 BAR</b><span id="stamp"></span><span>2026 臺北文創記憶中心「旅：Recover ⭤ Discover」</span></div>
+  <h1>BAR 台放送中 工作圖</h1>
+  <p class="h1sub">西門町夜生活，Nia 主責。展場文字、展場物件、12/22 KOL 前導團。</p>
+  <div class="verdict">
+    <div class="count"><small>離 KOL 前導團 12/22</small><strong class="num" id="c1">0</strong><span>天</span></div>
+    <div class="count"><small>離開展 12/24</small><strong class="num" id="c2">0</strong><span>天</span></div>
+    <p class="one" id="one"></p>
+  </div>
+  <div class="days"><ol id="days"></ol></div>
+  <p class="cap">一天一格，深色那格是今天。格子裡的數字是那天到期、還沒完成的件數。底下紅線是佈展期 12/21 到 12/23。</p>
+  <p class="cap">場地進度只是參考，妳不用負責、不用到場（archicake 時程）：12/14 跑照送件期限、木作與拉大電進場，12/16 帳篷搭設，12/17 起展示硬體及設備進場，12/21 到 12/23 佈展。</p>
+  <div class="status" id="status"><span><span class="dot"></span><span id="statustext"></span></span></div>
+</div></header>
+
+<nav class="nav" aria-label="跳到段落"><div class="in">
+  <a href="#sec-order">照順序做</a><a href="#sec-tree">泡泡圖</a><a href="#sec-route">帶逛路線</a><a href="#sec-prep">逐站準備與費用</a><a href="#sec-owed">還欠缺什麼</a>
+</div></nav>
+
+<main class="in">
+  <section id="sec-order">
+    <div class="shead"><span class="no">一</span><h2>照這個順序做</h2><p>從第 1 件往下做。期限越近排越前面。</p></div>
+    <p class="rule">同一天到期的，先做「先發出去」的：訊息發出去，對方才開始準備，妳再回頭做自己動手的。標「期限是建議」的是我先替妳抓的日期，可以在試算表改。</p>
+    <div id="three"></div>
+  </section>
+
+  <section id="sec-tree">
+    <div class="shead"><span class="no">二</span><h2>泡泡圖與帶逛路線</h2><p>照場域分。圓環是完成比例，點泡泡開它的清單，再點一次收起來。這裡只看不勾，勾選在第一區。</p></div>
+    <div class="tree" id="tree"><svg class="wires" id="wires" aria-hidden="true"></svg>
+      <div class="rootrow" id="rootrow"></div>
+      <div class="branches" id="branches"></div>
+    </div>
+    <div class="detail closed" id="detail" aria-live="polite"></div>
+
+    <div class="subhead" id="sec-route"><h3>帶逛路線</h3><p>12/22 前導團每一站會發生什麼、要準備什麼，下面只列還沒確認、還沒完成的事。資料在試算表「帶逛」分頁。</p></div>
+    <ol class="route" id="route"></ol>
+  </section>
+
+  <section id="sec-prep" class="prep">
+    <div class="shead"><span class="no">三</span><h2>12/22 逐站準備與費用</h2><p>2026-12-15 更新。每站會提到什麼、要帶什麼、花多少錢。</p></div>
+    <p class="note">人數先抓 15 位：KOL 7 位、工作人員 8 位，先當作每個人都要付錢。工作人員在紅包場和無心戒酒算不算人頭，妳正在跟團隊確認，確認後再改。方案 A 是沒有彎島演出費，方案 B 加上彎島演出費 1 萬（彎島報價），皇后和合夥人兩位也算進無心戒酒與飲用水。</p>
+    <ol class="route">
+<li class="stop"><div class="dot2">1</div><div class="card"><div class="shd"><h3>電影公園集合（成都路、康定路口）</h3><p>15:15 集合，15:30 出發；工作人員與 Chicano 14:45 到</p></div><div class="flds"><div class="f"><h4>會提到什麼</h4><p>今天怎麼走、耳機怎麼戴、等一下在紅包場怎麼給紅包</p></div><div class="f"><h4>要準備的器材與物品</h4><p>silent disco 發射器與耳機（徐揚借）、無線麥克風與 mixer、備用電池、小旗子、行動電源、報到名單、飲用水、網頁版導引地圖</p></div><div class="f"><h4>費用</h4><p>silent disco 發射器 1,500、耳機一副 100 × 15 = 1,500（徐揚 12/15 報價）；麥克風與 mixer 租金 2,000（估，Evan 那邊有就是 0）；電池 300（估）；飲用水 300（估）</p></div><div class="f"><h4>還沒確認</h4><p>耳機副數最晚 12/19（建議）跟徐揚定，他先抓 22 副；誰刷卡（徐揚或妳）；麥克風與 mixer 有沒有（T79）</p></div></div></div></li>
+<li class="stop"><div class="dot2">2</div><div class="card"><div class="shd"><h3>紅包場（金鑽大歌廳，漢中街 42 號 6 樓）</h3><p>15:43 到 16:43，16:43 一定要出門</p></div><div class="flds"><div class="f"><h4>會提到什麼</h4><p>紅包場怎麼來的、怎麼進行、姐姐的名字與歌、店家故事、怎麼給紅包；工作人員先示範給紅包，再帶大家給</p></div><div class="f"><h4>要準備的器材與物品</h4><p>紅包場導覽單、紅包袋與裡面的小紙條、點歌單、多備 10 個 100 元紅包、當天要付的現金</p></div><div class="f"><h4>費用</h4><p>每人 600 × 15 人 = 9,000（入場 300、服務費或水果點心 100、紅包 200），含瓜子花生、水果、茶；多備紅包 1,000；紅包袋 200（估）</p></div><div class="f"><h4>還沒確認</h4><p>那 100 元是服務費還是水果點心（T81）；跟老闆娘改時間（T93）</p></div></div></div></li>
+<li class="stop"><div class="dot2">3</div><div class="card"><div class="shd"><h3>萬年、獅子林一帶</h3><p>16:51 到 17:08，邊走邊講</p></div><div class="flds"><div class="f"><h4>會提到什麼</h4><p>1980 年代 disco：米奇星（現在西門大飯店 10 樓）、西閣樓（入口在現在的健身房）、真空管溜冰 disco、舞禁與地下舞廳、當年票價對照陽春麵</p></div><div class="f"><h4>要準備的器材與物品</h4><p>耳機與麥克風繼續用；導引網頁放當年 disco 舊照</p></div><div class="f"><h4>費用</h4><p>0；舊照如果要授權費，等報價</p></div><div class="f"><h4>還沒確認</h4><p>舊照拿不拿得到（T21）；路線順序 Chicano 確認了沒（T92）</p></div></div></div></li>
+<li class="stop"><div class="dot2">4</div><div class="card"><div class="shd"><h3>九五樂府</h3><p>17:16 到 17:19，Chicano 在門口介紹，不進店</p></div><div class="flds"><div class="f"><h4>會提到什麼</h4><p>1990 年代買日韓、原聲帶、外國樂團、古典與爵士進口專輯的地方，以前在老天祿旁邊</p></div><div class="f"><h4>要準備的器材與物品</h4><p>不用另外準備</p></div><div class="f"><h4>費用</h4><p>0</p></div><div class="f"><h4>還沒確認</h4><p>佳佳唱片不去（Nia 12/13 決定）</p></div></div></div></li>
+<li class="stop"><div class="dot2">5</div><div class="card"><div class="shd"><h3>無心戒酒（Echo Chamber 一樓）</h3><p>17:29 到店，17:30 Chicano 接線，18:00 開演，19:00 結束，19:30 收完</p></div><div class="flds"><div class="f"><h4>會提到什麼</h4><p>這站的重點是彎島 drag queen 跟著 Chicano 的黑膠打碟一起表演，約 30 分鐘；無心只借場地，不介紹店家</p></div><div class="f"><h4>要準備的器材與物品</h4><p>黑膠與 DJ 設備（Chicano 自帶，朋友 15:30 送到店裡）、無線麥克風與 mixer、四樓換裝空間（店家已答應，要走樓梯）、導引網頁裡的 drag queen 介紹；到店先收回耳機</p></div><div class="f"><h4>費用</h4><p>每人 700 × 15 人 = 10,500（峻宇報價：兩杯飲料 600，加 100 點一份小點）；DJ 設備車馬費 500（估）；設備回程 500（估）；有彎島演出的話另加演出費 10,000（彎島報價，沒有車馬費）</p></div><div class="f"><h4>還沒確認</h4><p>回老闆：整團 17:30 一起到、幾位、提早要不要另外收費；彎島報價 1 萬，要不要請、誰付（T71）</p></div></div></div></li>
+<li class="stop"><div class="dot2">全</div><div class="card"><div class="shd"><h3>整條路線共通</h3><p>12/22（二）</p></div><div class="flds"><div class="f wide"><h4>要準備的</h4><p>印製導覽單、小紙條、點歌單；雜支（膠帶、垃圾袋、文具）；旅平險表單（PlanB 投保，不用我們付）</p></div><div class="f wide"><h4>紀念小物</h4><p>還在跟 Diane 確認。從她目前的回覆聽起來可能不用另外做：紅包場的瓜子、無心的飲料已經算在裡面。要不要加做其他東西還在想，有要加再加，先不列進預算</p></div></div></div></li>
+    </ol>
+    <div class="subhead"><h3>器材與物品清單</h3><p>誰負責、到哪一步。</p></div>
+<div class="tblwrap"><table class="tbl"><thead><tr><th>器材與物品</th><th>誰負責</th><th>狀態</th></tr></thead><tbody><tr><td>silent disco 發射器與耳機</td><td>徐揚去借</td><td>徐揚 12/15 回：12/22 開演前去拿（對方先充好電），21 號拿價格一樣但要多跑一趟。發射器 1,500、耳機一副 100，最晚前兩三天刷卡，徐揚刷或交給妳刷都可以。他先跟店家說約 22 副</td></tr><tr><td>黑膠與 DJ 設備</td><td>Chicano 自帶</td><td>朋友 15:30 送到無心戒酒，17:30 他接線，半小時內完成</td></tr><tr><td>無線麥克風、mixer</td><td>問 Evan</td><td>還沒回（T79）。沒有就要租，預留 2,000</td></tr><tr><td>備用電池</td><td>我們採買</td><td>耳機、麥克風用</td></tr><tr><td>小旗子</td><td>我們自備</td><td>Nia 12/12</td></tr><tr><td>行動電源</td><td>我們自備</td><td>Nia 12/12</td></tr><tr><td>紅包袋、小紙條、點歌單、紅包場導覽單</td><td>Nia 做</td><td>T15、T68；要印的看 T56</td></tr><tr><td>網頁版導引地圖</td><td>Nia 做</td><td>disco 段放舊照，最後一站放 drag queen 介紹（T85）</td></tr></tbody></table></div>
+    <div class="subhead"><h3>預算明細</h3><p>寫「估」的是還沒報價、先預留的數字。</p></div>
+<div class="tblwrap"><table class="tbl"><thead><tr><th>站</th><th>項目</th><th class="n">方案 A</th><th class="n">方案 B</th><th>狀態</th></tr></thead><tbody><tr><td>集合</td><td>無線麥克風、mixer 租金</td><td class="n">2,000</td><td class="n">2,000</td><td>估</td></tr><tr><td>集合</td><td>silent disco 發射器</td><td class="n">1,500</td><td class="n">1,500</td><td>徐揚報價</td></tr><tr><td>集合</td><td>silent disco 耳機 100 × 15</td><td class="n">1,500</td><td class="n">1,500</td><td>徐揚報價</td></tr><tr><td>集合</td><td>備用電池</td><td class="n">300</td><td class="n">300</td><td>估</td></tr><tr><td>集合</td><td>飲用水（每人一瓶）</td><td class="n">300</td><td class="n">340</td><td>估</td></tr><tr><td>紅包場</td><td>入場 300 × 15</td><td class="n">4,500</td><td class="n">4,500</td><td>已確認</td></tr><tr><td>紅包場</td><td>紅包 200 × 15</td><td class="n">3,000</td><td class="n">3,000</td><td>已確認</td></tr><tr><td>紅包場</td><td>服務費或水果點心 100 × 15</td><td class="n">1,500</td><td class="n">1,500</td><td>名目待確認</td></tr><tr><td>紅包場</td><td>多備紅包 100 × 10</td><td class="n">1,000</td><td class="n">1,000</td><td>Nia 12/15</td></tr><tr><td>紅包場</td><td>紅包袋</td><td class="n">200</td><td class="n">200</td><td>估</td></tr><tr><td>無心戒酒</td><td>兩杯飲料加一份小點 700 × 15</td><td class="n">10,500</td><td class="n">11,900</td><td>峻宇報價</td></tr><tr><td>無心戒酒</td><td>DJ 設備送到店裡的車馬費</td><td class="n">500</td><td class="n">500</td><td>估</td></tr><tr><td>彎島</td><td>drag queen 演出費</td><td class="n">0</td><td class="n">10,000</td><td>彎島報價</td></tr><tr><td>彎島</td><td>皇后車馬費</td><td class="n">0</td><td class="n">0</td><td>報價不含，不用付</td></tr><tr><td>散會</td><td>設備回程運送</td><td class="n">500</td><td class="n">500</td><td>估</td></tr><tr><td>共通</td><td>印製導覽單、小紙條、點歌單</td><td class="n">800</td><td class="n">800</td><td>估</td></tr><tr><td>共通</td><td>雜支</td><td class="n">500</td><td class="n">500</td><td>估</td></tr><tr class="sum"><td></td><td>小計</td><td class="n">28,600</td><td class="n">40,040</td><td></td></tr><tr><td></td><td>加一成預備</td><td class="n">2,860</td><td class="n">4,004</td><td></td></tr><tr class="sum"><td></td><td>建議請零用金（進位到千）</td><td class="n">32,000</td><td class="n">45,000</td><td></td></tr></tbody></table></div>
+    <p class="note"><small>不算進零用金：Chicano 帶路費 4 萬由團隊直接付；旅平險由 PlanB 投保；黑膠與 DJ 設備 Chicano 自帶。只算店家與紅包現金是 20,500。無心戒酒參考價：網路上 2024 年的部落格寫一樓 Draft Cocktail 一杯 200 元起，其他分會的特調一杯 350 到 400，兩杯約 400 到 800，峻宇給的 600 落在這個區間（未核對現行菜單）。試算表「記帳表」分頁已同步這版。</small></p>
+  </section>
+
+  <section id="sec-owed">
+    <div class="shead"><span class="no">四</span><h2>還欠缺什麼</h2><p>等別人給的、要回覆別人的，照對象分。</p></div>
+    <div class="owed" id="owed"></div>
+  </section>
+
+  <footer>
+    <p><strong>紀錄正本</strong>在 Google 試算表「記憶中心 BAR 台 工作紀錄」：<a id="sheetlink" href="https://docs.google.com/spreadsheets/d/1q5aMeyiNXwLX3NhU9S__Sd-BczvIm87Y0x04aPxq2SA/edit" rel="noopener">開啟試算表</a>。在這頁或試算表打勾都算數，完成日會一起記下來。</p>
+    <p>資料來源：12/2、12/4 會議紀要，12/3 踩線筆記，12/5、12/7、12/8 內部群組對話，Nia 12/7、12/8 的回答；第三區是 12/12 到 12/15 Nia 在對話裡的說明與峻宇報價。</p>
+  </footer>
+</main>
+
+<script type="application/json" id="snap">{"route": [["順序", "站", "時間", "年代", "會發生什麼", "誰講或誰帶", "要準備的東西", "費用", "還沒確認", "來源", "相關任務"], ["1", "電影公園集合（成都路、康定路口）", "15:15 集合，15:25 打電話給還沒到的人，15:30 準時出發。工作人員與 Chicano 14:45 到（Chicano 試麥克風）；留一位工作人員等晚到的人，陪他走到紅包場", "開場", "報到、發 silent disco 耳機、說明今天怎麼走、等一下怎麼給紅包", "Chicano 開場；工作人員報到", "報到名單、silent disco 發射器與耳機（徐揚借）、無線麥克風與 mixer（問 Evan，T79）、網頁版導引地圖（T85）、小旗子與行動電源（我們自備）", "發射器 1,500、耳機一副 100", "耳機副數（T41）；麥克風與 mixer 有沒有（T79）", "12/3 踩點筆記；12/15 徐揚回覆", "T41、T62、T65、T79、T85"], ["2", "紅包場（金鑽大歌廳）", "15:43 到 16:43，一小時含上下樓，16:43 一定要出門。原本約 16:00 到 17:00，要跟老闆娘改時間（T93）", "1960 年代，還在營業", "搭電梯上樓 ➔ 接待姐姐帶位 ➔ 入座時紅包、茶點已擺好 ➔ 約八位歌手、每人兩首 ➔ 工作人員先示範給紅包，再帶大家給。店家同時照常接一般客人", "老闆娘與姐姐們；工作人員帶紅包互動", "紅包場導覽單；紅包袋與裡面的小紙條；點歌單；多備 10 個 100 元紅包", "每人 600（入場 300、服務費或水果點心 100、紅包 200），含瓜子花生、水果、茶", "100 元的名目（T81）；改時間（T93）", "12/3 踩點筆記三", "T15、T68、T81、T93"], ["3", "萬年、獅子林一帶", "16:51 到 16:54 萬年門口，17:01 到 17:08 獅子林前。路線改紅包場 ➔ 萬年 ➔ 獅子林，待 Chicano 確認（T92）", "1980 年代 disco，店都不在了", "邊走邊講：米奇星（現在西門大飯店 10 樓）、西閣樓（入口在現在的健身房）、真空管溜冰 disco、舞禁與地下舞廳、當年票價對照陽春麵", "Chicano 講解", "網頁裡放當年 disco 舊照（T85，照片來源看 T21）", "無", "舊照拿不拿得到（T21）", "12/3 踩點筆記一、三之 1", "T21、T92"], ["4", "九五樂府", "17:16 到 17:19，Chicano 在門口介紹店家，不進店", "1990 年代", "路過講故事：當年買日韓、原聲帶、外國樂團、古典與爵士進口專輯的地方，以前在老天祿旁邊", "Chicano 講解", "無", "無", "", "12/3 踩點筆記二之 4", ""], ["5", "佳佳唱片（不去）", "不去。18:00 要準時開演、紅包場一小時不能縮，排不進去（Nia 12/13 決定）", "2000 年後", "", "", "無", "無", "", "Nia 12/13", ""], ["6", "無心戒酒（Echo Chamber 一樓）", "17:29 到店，17:30 Chicano 接線，18:00 準時開演，19:00 準時結束，19:30 場地收完；設備 15:30 送到", "當代", "Chicano 用黑膠現場打碟，彎島 drag queen 跟著音樂一起表演；這站溝通重點是 drag queen 的表演；無心戒酒只借場地，不在展覽內容裡", "Chicano 演出；彎島 drag queen 表演", "DJ 設備（Chicano 朋友送）、無線麥克風與 mixer（T79）；換裝借四樓實驗室、要走樓梯；網頁裡的 drag queen 表演介紹（T85）", "每人 700（兩杯飲料 600，加 100 點一份小點，峻宇報價）；彎島演出費 1 萬（彎島報價，沒有車馬費）", "整團 17:30 一起到要不要加錢（T89）；彎島演出要不要請、誰付（T71）", "12/3 踩點筆記；12/13 店家回覆；12/15 報價", "T71、T79、T85、T89"], ["全", "整條路線共通", "12/22（二）15:15 集合，19:00 散會，19:30 收完", "", "不分站的事：費用、保險、名單、流程與路線圖、帶路人", "", "零用金、旅平險表單、完整路線圖", "明細看第三區", "紀念小物要不要加做（跟 Diane 確認中）", "12/3 踩點筆記一", "T61、T62、T65、T66、T67、T69"]], "tasks": [["編號", "泡泡", "類型", "項目", "對象", "期限", "完成", "完成日", "補充", "來源", "提醒名稱"], ["T01", "展場共通", "我要做", "把 Diane 目前的展場文字交 Tina 團隊", "Tina 團隊", "2026-12-04", "TRUE", "2026-12-04", "", "12/4 會議", ""], ["T02", "展場共通", "我要做", "跟 Diane 對展場文字要補的段落", "Diane", "2026-12-05", "TRUE", "2026-12-07", "12/7 在對話確認完成，實際完成日沒記", "12/4 會議", "記憶中心 跟Diane對展場文字要補的段落"], ["T03", "展場共通", "我要做", "重編展場文本並交出：時代物件、Recover ⭤ Discover、帶路人分量、徐揚補充資料、年代寫法", "群組", "2026-12-08", "TRUE", "2026-12-07", "12/7 在對話確認已完成且交出", "12/4 會議、12/5 群組", "記憶中心 重編展場文本"], ["T04", "展場共通", "跟團隊要", "Evan 看展場文字的回饋", "Evan", "2026-12-09", "TRUE", "2026-12-08", "不用問：展場文字由 Tina 看，Evan 不用看；文字 Nia 已交（Nia 12/8 說明）", "12/5 Nia 列的待問", ""], ["T05", "展場共通", "我要做", "BAR 物件清單附照片、對回文字，交 Tina 團隊判斷", "Tina 團隊", "2026-12-09", "TRUE", "2026-12-12", "文字檔已給 Tina 團隊；12/8 已問 Tina 清單 OK 嗎、要不要先看照片，還沒回，12/9 再追。確定要用再去借\n\n12/12 Nia：不用做了，物件清單不等 Tina 看，我們直接做（T06、T82）。Tina 只問物件最晚哪天要到（T70）", "12/4 會議", "記憶中心 整理物件清單附照片給Tina"], ["T06", "展場共通", "我要做", "確認與搜集物件", "", "2026-12-20", "FALSE", "", "等 Tina 回清單 OK 不 OK；跟 T21 disco 舊照一起做（Nia 12/8）\n\n12/12 Nia：不等 Tina，直接確認與搜集物件\n\n12/12 Nia：物件 12/20 前要蒐集到位，期限改 12/20", "Reminders", "記憶中心 確認＆搜集物件"], ["T07", "展場共通", "跟團隊要", "Stanley 現在負責哪些音樂", "Evan", "2026-12-10", "TRUE", "2026-12-08", "不用問：Stanley 跟 Chicano 私下自己確認選曲（Nia 12/8 說明）。Stanley 問 Evan 要挑幾首，Nia 12/8 21:08 已請 Evan 回他", "12/4 會議", ""], ["T08", "展場共通", "跟團隊要", "選曲的音樂版權誰處理", "Evan", "2026-12-10", "TRUE", "2026-12-08", "不用問：版權 Stanley 處理（Nia 12/8 說明）", "12/5 Nia 列的待問", ""], ["T09", "展場共通", "跟團隊要", "借來的物件多久後可歸還", "Diane", "2026-12-11", "TRUE", "2026-12-08", "Diane 12/8 回：展期結束撤場時就能歸還（展期 3 週，到 1/17），不用另外問 Tina 團隊", "12/5 Nia 列的待問", ""], ["T10", "展場共通", "跟團隊要", "BAR 物件要不要也走「店家提出 ➔ 我方採買」", "Diane", "2026-12-08", "TRUE", "2026-12-08", "Diane 12/8 回：是，BAR 需要採買的也由 Nia 協助。Nia 先代墊再請款，採購前先跟 Diane 確認品項", "12/7 群組", ""], ["T11", "展場共通", "跟對方要", "問 Tina：上次給的 BAR 物件清單看過了嗎、要不要先看照片", "Tina", "2026-12-09", "TRUE", "2026-12-08", "12/8 Nia 已問 Tina 上次的清單 OK 嗎，還沒回；等回覆追在 T05，12/9 再追一次。OK 就開始到處借物件（T06）", "12/5 全案筆記待問", ""], ["T12", "紅包場", "我要做", "跟老闆娘對齊物件", "老闆娘", "2026-12-07", "TRUE", "2026-12-07", "Reminders 已勾", "12/4 會議", "記憶中心 跟DJ Chicano與紅包場老闆娘對齊物件"], ["T13", "紅包場", "跟對方要", "確認 12/22（二）可以辦", "老闆娘", "2026-12-08", "TRUE", "2026-12-05", "前導團走整條路線", "12/5 Nia 回答", ""], ["T14", "紅包場", "跟對方要", "前導團進場時間與人數", "老闆娘", "2026-12-08", "TRUE", "2026-12-08", "原訂 16:00 到 17:00", "12/4 會議", "記憶中心 確認前導團日期與紅包場人數"], ["T15", "紅包場", "我要做", "準備紅包場導覽、紅包、小紙條", "", "2026-12-18", "FALSE", "", "不放進展場文本", "12/4 會議", ""], ["T16", "紅包場", "呈現給觀眾", "飲品：茶、水果盤、啤酒", "", "", "TRUE", "2026-12-04", "", "12/4 會議", ""], ["T17", "紅包場", "呈現給觀眾", "選曲：老闆娘給的 10 首", "", "", "TRUE", "2026-12-04", "", "12/4 會議", ""], ["T18", "紅包場", "呈現給觀眾", "物件：紅包袋、水果盤、塑膠籃、尖嘴茶壺、瓜子花生、掛姐姐名字的節目牌", "", "", "FALSE", "", "等 Tina 團隊判斷", "12/3 踩線", ""], ["T19", "disco", "我要做", "跟 DJ Chicano 對齊物件", "DJ Chicano", "2026-12-07", "TRUE", "2026-12-07", "Reminders 已勾", "12/4 會議", "記憶中心 跟DJ Chicano與紅包場老闆娘對齊物件"], ["T20", "disco", "跟對方要", "當年 disco 常放的 10 首與代表調酒", "DJ Chicano", "2026-12-04", "TRUE", "2026-12-04", "10 首已選，調酒是龍舌蘭炸彈", "12/4 會議", ""], ["T21", "disco", "我要做", "disco 舊照與物料：問聯合報系授權、找媒體圈詢問、上 Facebook disco 社團收集", "", "2026-12-09", "FALSE", "", "要有場地加服裝才看得出文化。跟 T06 確認與收集物件一起做，都在等 Tina 回清單（Nia 12/8）。聯合報系授權要等對方回覆與報價，最花時間，不用等 Tina 就可以先寄詢問", "12/4 會議", "記憶中心 問disco舊照授權"], ["T22", "disco", "呈現給觀眾", "飲品：龍舌蘭炸彈", "", "", "TRUE", "2026-12-04", "", "12/4 會議", ""], ["T23", "disco", "呈現給觀眾", "選曲：DJ Chicano 選的 10 首", "", "", "TRUE", "2026-12-04", "", "12/4 會議", ""], ["T24", "disco", "呈現給觀眾", "物件：霹靂腰包、AB 褲、同色亮面西裝、志村鞋、Haruta 鞋", "", "", "FALSE", "", "服裝與人偶放不放得下要評估", "12/3 踩線", ""], ["T25", "disco", "呈現給觀眾", "當年舞廳的舊照", "", "", "FALSE", "", "還沒取得", "12/3 踩線", ""], ["T26", "當代酒吧", "跟對方要", "最能代表 2000 年代西門町酒吧的 10 首歌、推薦調酒", "無心戒酒", "2026-12-08", "TRUE", "2026-12-09", "不用問了：無心戒酒 12/9 回只做場地協力，不提供歌單、不出特調，降為一般場地提供方。這一站的歌單改問彎島 drag queen（T74）", "12/4 會議", "記憶中心 問多多歌單與推薦調酒"], ["T27", "當代酒吧", "跟對方要", "可提供展場的物件", "無心戒酒", "2026-12-08", "TRUE", "2026-12-09", "不用問了：無心戒酒 12/9 回不提供物件。這一站的物件改問彎島 drag queen（T74）", "12/4 會議", ""], ["T28", "當代酒吧", "跟對方要", "在紅樓酒吧街打工長大的是不是他本人", "無心戒酒", "2026-12-08", "TRUE", "2026-12-08", "不指定是誰：群組窗口可能不是在紅樓酒吧街打工那位，Nia 12/8 決定用「無心戒酒及創辦人」統稱。展場寫創辦人故事前仍要請店家看過（T29）", "12/3 踩線", ""], ["T29", "當代酒吧", "回覆對方", "寫好的店家介紹給無心戒酒看過", "團隊編輯 ➔ 無心戒酒", "2026-12-11", "TRUE", "2026-12-09", "不用做：無心戒酒不在這次的展覽內容裡，展場不介紹這間店（Nia 12/9 晚）。無心只借場地", "12/3 踩線", ""], ["T30", "當代酒吧", "呈現給觀眾", "選這間的理由：在西門町長大的人開的酒吧；黑膠打碟；夜生活從有錢人的娛樂變成一般人的日常", "", "", "TRUE", "2026-12-09", "不用做：無心戒酒降為一般場地提供方，這一站的溝通重點改成彎島 drag queen 的表演（Nia 12/9）", "12/3 踩線", ""], ["T31", "唱片行", "呈現給觀眾", "九五樂府：1990 年代買進口專輯的地方，可以路過講故事", "", "", "FALSE", "", "展場不一定出現", "12/3 踩線", ""], ["T32", "唱片行", "呈現給觀眾", "佳佳唱片：2000 年後找獨立樂團的地方", "", "", "FALSE", "", "展場不一定出現", "12/3 踩線", ""], ["T33", "唱片行", "跟團隊要", "兩間店的聯絡人、前導團經過要不要先打招呼", "Diane", "2026-12-11", "TRUE", "2026-12-08", "Nia 12/8：徐揚有兩間店的聯絡人，聯繫不歸 Nia，不用問", "12/7 盤點", ""], ["T34", "帶路人", "跟團隊要", "誰去跟帶路人說明民眾團內容", "Evan", "2026-12-11", "TRUE", "2026-12-08", "由 Nia 跟 Chicano 說明，含費用（Nia 12/8）。併入 T59", "12/4 會後、12/7 群組", "記憶中心 問Evan誰跟帶路人說明民眾團內容"], ["T35", "帶路人", "跟團隊要", "PAPERSKY 抽成定了沒（20% 到 30%）", "Evan", "2026-12-11", "TRUE", "2026-12-08", "Evan 12/8 晚回：預計 20% 到 30%，原則上以 Chicano 預期的費用為基礎再往上加，例如他抓一人 2,000，對外就抓 2,400，用合理的方式定報名費", "12/4 會議", ""], ["T36", "帶路人", "跟對方要", "講座資料貼群組、DJ 名片", "DJ Chicano", "2026-12-11", "TRUE", "2026-12-08", "徐揚 12/8 16:53 貼講座連結（Red Bull DJ Stephen 專訪、老爺會館台北舞廳與黑膠紀行）；名片存在桌面「09 - 記憶中心」資料夾", "12/3 追蹤", ""], ["T37", "網紅與名單", "跟團隊要", "Lumos 是否確認出席 12/22", "Evan", "2026-12-08", "TRUE", "2026-12-07", "", "12/4 會後", ""], ["T38", "網紅與名單", "跟團隊要", "前導團人數與名單", "Yuka", "2026-12-08", "FALSE", "", "Nia 12/8 問過團隊：KOL 還在邀約，人數可能還不夠。最終名單等 T64 定截止日。報名表單已含保險資料\n\n12/12 Nia：KOL 名單 12/16 截止，是對方定的日期", "12/4 會議", ""], ["T39", "當天流程", "我要做", "12/22 KOL 前導團執行", "", "2026-12-22", "FALSE", "", "", "12/5 群組", ""], ["T40", "當天流程", "我要做", "排出當天時間清單", "", "2026-12-15", "TRUE", "2026-12-08", "併入 T65：rundown 跟路線圖一起做成網頁版（Nia 12/8）", "12/7 盤點", ""], ["T41", "當天流程", "跟團隊要", "問徐揚：silent disco 設備哪天到位、是不是由徐揚保管、當天由他帶到現場", "徐揚", "2026-12-11", "FALSE", "", "黑膠不用問：DJ 自己帶，設備 15:30 由 Chicano 朋友送到無心戒酒（T55）。原題「黑膠與 silent disco 借用日期」來自 12/5 待問。期限是建議", "12/5 Nia 列的待問", ""], ["T42", "當天流程", "跟團隊要", "每站溝通重點、路線導覽網頁做不做", "Diane", "2026-12-15", "TRUE", "2026-12-08", "Diane 12/8 回：請 Nia 評估，依現在的體驗形式延伸、想給參加者什麼來決定。後續見 T56", "12/3 踩線", ""], ["T43", "當天流程", "跟團隊要", "silent disco 麥克風要接的線", "Stanley", "2026-12-07", "TRUE", "2026-12-07", "Reminders 已勾", "12/3 追蹤", "記憶中心 追蹤Stanley silent disco麥克風線"], ["T44", "保險與費用", "跟團隊要", "前導團旅平險誰投保、帶路人與工作人員要不要填", "Evan", "2026-12-15", "TRUE", "2026-12-08", "Diane 12/8 21:15 回：要保，跟 KOL 用同一份表單，由 PlanB 的 Emily 投保。後續見 T62", "12/5 群組", ""], ["T45", "保險與費用", "跟團隊要", "紅包場支出怎麼報帳", "Evan", "2026-12-08", "TRUE", "2026-12-08", "不用報：12/3 是 Evan 當天自己結帳（Nia 12/8 說明）", "12/4 會議、12/7 群組", "記憶中心 跟Evan討論紅包場支出"], ["T46", "範圍與交接", "回覆對方", "回覆 Diane、Evan：開展後正式開團不在我的範圍，帶路人有需要可時薪另談", "Diane、Evan", "2026-12-08", "TRUE", "2026-12-08", "不用送：Diane、Evan 都知道；範圍改在跟 Chicano 談時說明（T59）", "12/5 群組", ""], ["T47", "範圍與交接", "我要做", "收攏既有檔案", "", "2026-12-10", "FALSE", "", "行事曆 12/10 15:00 到 16:00", "12/2 會議", "記憶中心 收攏既有檔案"], ["T48", "範圍與交接", "我要做", "決定專案總表要不要開給團隊看", "", "2026-12-11", "TRUE", "2026-12-08", "取消（Nia 12/8）", "12/2 會議", ""], ["T49", "範圍與交接", "跟團隊要", "開展後報名資料交上架", "Evan", "2026-12-11", "TRUE", "2026-12-08", "是民眾團的公開報名：12/4 紀要說資料整理好交盛琳上架 Acupass。併入 T59 跟 Chicano 一起談", "12/4 會議", "記憶中心 追蹤Evan報名資料上架"], ["T50", "範圍與交接", "我要做", "踩線筆記團隊版轉到內部小隊群組", "群組", "2026-12-04", "TRUE", "2026-12-07", "12/7 在對話確認已提供", "12/3 交辦", ""], ["T51", "當天流程", "我要做", "問 Chicano：DJ 設備能不能請朋友先送到無心戒酒放著（不接電、不架設），17:30 開始架設要多久", "DJ Chicano", "2026-12-08", "TRUE", "2026-12-08", "12/8 已在群組 @Helios Chien 問兩題：設備要當天接電架設還是先放著、17:30 架設要多久。「請朋友送」那題沒問。等回覆見 T55", "12/8 群組", ""], ["T52", "當代酒吧", "回覆對方", "傳 LINE 給峻宇：人數時段、飲品兩問、設備寄放三問，加上展覽請教六題", "峻宇", "2026-12-08", "TRUE", "2026-12-08", "12/8 20:31 Nia 改寫後已送出。設備 15:30 由 DJ 朋友送到店裡、問寄放是否收費。等回覆見 T57", "12/8 群組", ""], ["T53", "當天流程", "我要做", "如果 17:30 架設來不及，在群組決定：當天 15:00 提前進場（每小時加 NT$10,000），或前一天營業時段架設", "群組", "2026-12-09", "TRUE", "2026-12-08", "不用做：Chicano 12/8 回接線半小時內，17:30 來得及", "12/8 群組", ""], ["T54", "當代酒吧", "我要做", "決定活動當天的特別調酒和展場的推薦調酒，要不要請老闆出同一款", "", "2026-12-08", "TRUE", "2026-12-08", "保留「跟活動當天的特別調酒同一款也可以」，請店家推薦 2 款", "12/8 群組", ""], ["T55", "當天流程", "跟對方要", "Chicano 回覆：設備要接電架設還是先放著、17:30 架設要多久", "DJ Chicano", "2026-12-09", "TRUE", "2026-12-08", "Chicano 12/8 17:28 回：接線半小時以內，抵達現場他來接", "12/8 群組", ""], ["T56", "當天流程", "我要做", "評估每站溝通重點、導覽網頁、紅包場文宣要不要做、做到什麼程度", "", "2026-12-10", "FALSE", "", "Diane 12/8 交給 Nia 評估。文宣要留印刷天數，先決定；網頁可用 AI 做。期限是建議。12/9 晚 Nia：網頁版導引地圖一定要做（T85），這題剩紙本文宣（導覽單、點歌單）要不要印", "12/8 Diane 回覆", ""], ["T57", "當代酒吧", "跟對方要", "峻宇回覆：第一部分（特調、桶裝軟性飲料、15:30 設備寄放是否收費）先回；第二部分（歌單、2 款調酒、展出物件、創辦人故事）", "峻宇", "2026-12-10", "TRUE", "2026-12-09", "峻宇 12/9 回：無心戒酒只做場地協力，不提供物件與歌單，不出特別款調酒，降為一般場地提供方。桶裝軟性飲料、15:30 設備寄放要不要收費、點心價格有沒有回，Nia 沒說；這些錢的部分併進記帳表（T77）", "12/8 LINE", ""], ["T58", "保險與費用", "跟團隊要", "12/22 前導團各店家費用怎麼付：Evan 當天結帳，或 Nia 代墊再請款", "Evan", "2026-12-11", "TRUE", "2026-12-08", "Diane 12/8 21:13 回：先估總費用，跟 Evan 請零用金，再跟店家拿收據報帳。後續見 T61", "12/8 Nia 提問", ""], ["T59", "帶路人", "跟對方要", "跟 DJ Chicano 一次談民眾團：我的範圍、票價怎麼算、民眾團內容、開團日期與人數、每站規劃、需要我幫什麼", "DJ Chicano", "2026-12-09", "TRUE", "2026-12-12", "由 Nia 說明（Nia 12/8）。要談：① 範圍：開展後正式開團不在 Nia 範圍，帶路人需要可時薪另談；② 票價：以 Chicano 預期金額往上加 20% 到 30%，例如他抓 2,000，對外 2,400，400 歸我們、2,000 歸他；每團體驗與成本不同，依行程成本算。建議我們先抓一版成本與建議報價給他，讓他更有意願開；Nia 也在問 Evan 有沒有參考金額；③ 內容：先跟前導團一樣（Diane 12/8）；④ 開團：展期 12/24 到 1/17，日期、人數上限都還沒談；資料整理好交盛琳上架 Acupass（12/4 紀要：跟帶路人確認定價 ➔ 回饋 PAPERSKY ➔ 建議最終定價 ➔ 上架）；⑤ 每站規劃、需不需要我幫忙準備；⑥ 旅平險表單填好了嗎。草稿在提問草稿檔第 10 段\n\n12/9 下午：票價試算做好（路線花費每人約 1,450，建議 Chicano 一團工作費 12,000 到 15,000，對外約 2,600 到 3,200），在 000_Agent/state/交辦/ER-20261209-1719_Chicano民眾團報價試算.md。文創要本週拿到大眾報名資料，談完的答案交 T73。彎島可接手民眾團是備案（T71），跟 Chicano 談時先不提\n\n12/12 Nia：不用談了。確定不讓 Chicano 帶民眾團，民眾團交給彎島。跟 Chicano 只要告訴他沒有民眾團、這部分給彎島做，再跟他要歌單（T88）", "12/8 Nia", ""], ["T60", "帶路人", "跟團隊要", "問 Diane：DJ Chicano 帶路合作費用多少", "Diane", "2026-12-11", "TRUE", "2026-12-08", "Diane 12/8 21:15 回：4 萬元，含共同旅行企劃、路線設計、一團 KOL 前導（含演出費）。前導團的設備、場地、餐食另計，由專案團隊付", "12/8 Nia", ""], ["T61", "保險與費用", "我要做", "估 12/22 前導團店家總費用，跟 Evan 請零用金，當天跟店家拿收據報帳", "Evan", "2026-12-15", "FALSE", "", "12/9 晚更新：舊的 27,000 訊息作廢，不送。改用「記帳表」分頁（T77）請款：方案 A 沒有彎島建議請 37,000，方案 B 有彎島建議請 44,000（參加者 17 人、工作人員 4 人）。給團隊看過、團隊 OK 再跟 Evan 請；當天跟店家拿收據，結束後多的退回。紅包一定要事前領現金。人數等 T38、T64", "12/8 Diane 回覆", ""], ["T62", "保險與費用", "我要做", "確認所有 KOL、前導團參與者與工作人員都填好旅平險表單", "", "2026-12-15", "FALSE", "", "Nia 已填，Chicano 填寫中（Nia 12/8）。跟 KOL 同一份表單，由 PlanB 的 Emily 投保；配合 T64 名單截止日。12/9 文創問「後續四條路線保險都完成？」；文創 2 位跟拍、彎島皇后要不要也填，名單定時一起問\n\n12/12 Nia：旅平險最晚出發前兩天交，時間夠。文創跟拍與當天到場的人都要填（彎島皇后與 Patty 也要）。12/15 前把表單回覆截圖貼群組，問大家是不是都填了、KOL 填了沒。期限從 12/16 改 12/15\n\n12/12 Nia：Chicano 已填完", "12/8 Diane 回覆", ""], ["T63", "展場共通", "跟團隊要", "追蹤 Evan 有沒有回 Stanley 要挑幾首", "Evan", "2026-12-11", "FALSE", "", "由 Stanley 跟 Evan 自己討論，Nia 只追有沒有回（Nia 12/8 說明）。期限是建議", "12/8 Nia", ""], ["T64", "網紅與名單", "跟團隊要", "跟團隊定 KOL 名單截止日（建議 12/16），並問 PlanB 旅平險最晚幾天前要名單", "Evan、Yuka、Belinda", "2026-12-09", "TRUE", "2026-12-12", "KOL 還在邀約、人數可能不足（Nia 12/8）。個人線上旅平險最晚出發前約 1 小時可保，團體由 PlanB 代保要留作業天數。建議 12/16（三）定名單、同天交紅包場與無心戒酒人數，12/17 交 Emily 投保，12/18 到 12/19 當緩衝。12/9 文創問各團 KOC 出席名單何時能給，並要 12/22 多算 2 位文創跟拍\n\n12/12 Nia：不用問了。KOL 名單 12/16 截止，是對方定的；旅平險最晚出發前兩天交，時間夠", "12/8 Nia", ""], ["T65", "當天流程", "我要做", "做 12/22 行程設計與 rundown（每個點位的細節、要體驗什麼），分對內、對外兩版，都做成網頁：對內版給工作人員看，對外版就是 T85 導引地圖", "Chicano、老闆娘、峻宇", "2026-12-16", "FALSE", "", "週六不工作，週五做完（Nia 12/8）。每站內容已寫在「帶逛」分頁，用它當底。原 T40 時間清單併入；跟 T56 導覽網頁一起想。12/9 文創要定版 rundown；12/22 文創 2 位會跟拍，彎島皇后可能在無心戒酒演出約 30 分鐘（T71），rundown 要留這段\n\n12/12 Nia：新增「12/22 行程設計與 rundown（每個點位的細節；要體驗什麼）」。皇后演出已改 5 到 10 分鐘（Toby 12/11）。期限改 12/16（建議）\n\n12/12 通話後：九五、佳佳路過門口介紹不進店。Nia 自己做 rundown，有問題再問 Chicano。對內、對外兩版，對外做在網頁（T85），對內也做一個網頁給工作人員看\n\n12/12 晚上群組：Chicano 說獅子林走到萬年再繞去九五太長，徐揚同意\n\n12/12 深夜 rundown 草稿（第二版）：000_Agent/state/交辦/ER-20261212-2234_記憶中心1222rundown草稿.md。Nia 條件：紅包場一小時不能縮；18:00 準時開演、19:00 準時結束、19:30 場地收完；時間只能提前；步行用 Google Maps 每段加 3 到 5 分鐘。算完 16:00 出發排不進去。路線改紅包場 ➔ 萬年 ➔ 獅子林（T92），紅包場改時間（T93）。試算表有兩個分頁：「rundown 九五＋佳佳」「rundown 只去九五」\n\n12/13 Nia 選只去九五、佳佳不去：15:15 集合、15:30 出發、17:29 到無心，17:30 Chicano 接線、18:00 開演。照「rundown 只去九五」分頁做，「帶逛」分頁時間已更新", "12/8 Nia", ""], ["T66", "當天流程", "跟團隊要", "跟團隊確認我理解的路線圖對不對：每站會發生什麼、參加者會拿到哪些東西", "群組", "2026-12-11", "FALSE", "", "用 T65 做好的路線圖網頁給大家看，確認後就當正式路線圖（Nia 12/8）", "12/8 Nia", ""], ["T67", "當天流程", "我要做", "Final check：帶去導覽的物料是不是都帶齊，跟徐揚、Diane 最後確認一次", "徐揚、Diane", "2026-12-18", "FALSE", "", "物料清單用「帶逛」分頁各站「要準備的東西」（Nia 12/8）", "12/8 Nia", ""], ["T68", "紅包場", "我要做", "紅包場導覽單、紅包裡的小紙條、點歌單定稿送印，紅包袋備齊", "", "2026-12-14", "FALSE", "", "印刷要留天數：12/10 決定做不做、做到什麼程度（T56）➔ 12/12 前排好 ➔ 12/14 送印 ➔ 12/18 final check 前拿到（T67）。做電子版就不用等印刷。期限是建議", "12/9 耗時評估", ""], ["T69", "當天流程", "我要做", "決定紀念小物：哪幾站送、送什麼、幾份，並下單", "", "2026-12-11", "FALSE", "", "12/3 踩點說停留點每點送一個不同的小物。網購或訂做要等出貨，份數等名單（T64）先抓 15 份加備用。可以跟 T65 路線圖一起想。期限是建議", "12/9 耗時評估", ""], ["T70", "展場共通", "跟對方要", "問 Tina：物件最晚哪天要交到展場；仿製的 disco 霓虹招牌還要不要、誰做", "Tina", "2026-12-09", "TRUE", "2026-12-12", "跟 T05 清單一起問。佈展 12/21 到 12/23（場地不歸 Nia，只用來推物件交件日）。霓虹招牌是 12/3 踩點想法，訂做要時間，不做就劃掉\n\n12/12 Nia：只問物件最晚哪天要到。霓虹招牌是展覽的事，不歸 Nia，不問\n\n12/12 Nia：物件 12/20 前要蒐集到位，不用再問 Tina，本題結案", "12/9 耗時評估", ""], ["T71", "帶路人", "跟團隊要", "跟 Evan、Diane 另外談彎島皇后加入 BAR：角色、展覽露出、12/22 只演最後 30 分鐘還是全程跟走、費用誰付、民眾團備案", "Evan、Diane", "2026-12-11", "FALSE", "", "12/9 群組：Evan 說彎島皇后 12/22 可出一位皇后，在無心戒酒 Chicano 放歌時搭配演出 30 分鐘內，皇后也會播歌；Evan 請他們參加媒體團，並評估這條路線，Chicano 不帶民眾團時彎島可以完全接手。Evan 說角色是協力夥伴，當帶路人太重；Diane 說展覽露出要討論進去。Evan 說內部先談完再讓彎島加群組，「等陪陪回」；Nia 17:22 回要另外開出來聊。費用與是否全程跟走，群組裡沒人提。期限是建議\n\n12/9 晚（Nia）：方向定了。無心戒酒降為一般場地提供方，第三個主題改成彎島 drag queen：Chicano 打碟時 drag queen 跟著音樂表演，這站溝通重點是 drag 表演。Evan 在跟文創確認能不能用（T76），Nia 12/10 電話訪彎島（T74）。還沒定：展覽露出、演出費、民眾團是不是每團都有 drag 演出\n\n12/12 Nia：變裝皇后取代當代酒吧所有相關內容；民眾團交給彎島。演出費還要問 Evan", "12/9 群組", ""], ["T72", "當天流程", "回覆對方", "T71 定了之後，告訴 Chicano：12/22 彎島 drag queen 在最後一站跟著他打碟表演約 30 分鐘", "DJ Chicano", "2026-12-12", "TRUE", "2026-12-12", "皇后在 Chicano 放歌時上場，音樂怎麼搭要兩邊先對。彎島可接手民眾團這件事，T59 跟 Chicano 談完前先不提。期限是建議。12/9 晚 Nia：跟峻宇、無心相關的都劃掉，不用告訴店家\n\n12/12：併進給 Chicano 的訊息（T88）：沒有民眾團、交給彎島；最後一站彎島皇后跟著他放的歌表演\n\n12/12 Nia 跟 Chicano 通話講完（Plaud「記憶中心Chicano 1212」）：他可以配合皇后表演；皇后在樓上換裝、走樓梯下來跟著音樂表演", "12/9 群組", ""], ["T73", "範圍與交接", "回覆對方", "BAR 線大眾報名資料給 Evan 彙整回文創：幾號開放報名、幾團、每團幾人、出團日期時間、報名平台", "Evan", "2026-12-14", "FALSE", "", "文創 12/9 問大眾報名機制，要本週提供：12/24 開放報名嗎、幾人幾團、出團時間、報名平台；Opencall 響應團機制不是 BAR 線的事。答案來自 T59 跟 Chicano 談的結果；平台照 12/4 紀要是 Acupass，交盛琳上架。Chicano 不開就看 T71 彎島。票價試算在 000_Agent/state/交辦/ER-20261209-1719_Chicano民眾團報價試算.md。期限是建議\n\n12/12 Nia：Chicano 不帶民眾團，交給彎島，報名資料之後要從彎島來。Nia 說 12/14（一）一定要規劃，期限改 12/14\n\n12/12 通話：Chicano 同意民眾團交給彎島，他只做 KOL 團（他說一個人帶團像導遊，不擅長）。Nia 會去聯絡彎島\n\n12/12 18:32 Diane 群組：平台是 PAPERSKY 的 Accupass，出團的人提供報名資料，PS 上架與宣傳，預計抽 20% 到 30%、實際可討論；這題她 12/11 追問 Evan 還沒答案。18:34 Diane：確定由彎島帶團就可以先提，上架跟費用之後再討論定案；先跟他們說由 PS 上架，展期結束後再看怎麼合作。Toby 民眾團那點併回提問草稿第 4 則；Evan 只告知並問他之前跟彎島談過什麼（第 5 則）", "12/9 文創訊息", ""], ["T74", "當代酒吧", "我要做", "訪問彎島 drag queen：展場物件（分「入場」「看秀」兩個主題）、drag 文化怎麼興盛起來、推薦歌單、代表 drag 的材質", "Toby（彎島）", "2026-12-10", "TRUE", "2026-12-10", "Evan 12/9 晚已把 Nia 加進彎島群組，Nia 直接在群組跟負責人 Toby 約訪問時間。訪綱只條列問題，不寫招呼語、不寫誰問；約到時間 Nia 會另開 session 拿訪綱，底稿在 000_Agent/state/交辦/ER-20261209-1909_彎島drag電話訪綱.md。物件照紅包場的分法：入場（尖嘴茶壺、瓜子盤）、看秀（紅包、點歌單）。期限是建議\n\n12/10 晚 Nia 已電話訪問 Toby（約 24 分鐘）。訪談稿（記者採訪格式，給團隊當展覽物料）在 000_Agent/state/交辦/ER-20261210-1950_彎島Toby訪談稿.md，Google 文件（未分享）https://docs.google.com/document/d/178l2doaaD04jXP7iitt7BE8PMRkTnVj31cCkg7GoH9c/edit 。拿到的：drag 文化從 1990 年代 Paradise Party 到 2024 年 Nymphia Wind 奪冠的脈絡；代表材質是亮片；入場與看秀跟一般夜店差不多，不發道具，入場／看秀的分法套不太上。還沒拿到：10 首歌、物件與可借件數，Nia 會傳清單請 Toby 填（T87）。12/22：跟走皇后一位加工作人員，演出五到十分鐘（T88、T89）", "12/9 Nia", ""], ["T75", "當代酒吧", "跟團隊要", "Evan 給彎島的聯絡方式", "Evan", "2026-12-10", "TRUE", "2026-12-09", "Evan 12/9 晚把 Nia 加進彎島群組，負責人是 Toby", "12/9 Nia", ""], ["T76", "當代酒吧", "跟團隊要", "追蹤 Evan 跟台北文創確認：展覽與 12/22 能不能用 drag queen 的表演", "Evan", "2026-12-11", "TRUE", "2026-12-12", "Evan 在問，Nia 只追有沒有結果（Nia 12/9）。文創不同意的話，T74 訪到的物件與文字要改。期限是建議\n\n12/12 Nia：不用再問。目前就是以變裝皇后取代當代酒吧所有相關內容", "12/9 Nia", ""], ["T77", "保險與費用", "我要做", "BAR 整條線記帳表：每一站可能的花費，哪些要先付店家，給團隊看過再跟 Evan 請零用金", "團隊 ➔ Evan", "2026-12-14", "FALSE", "", "12/9 晚：記帳表在「記帳表」分頁，從 16:00 集合到 19:30 散會，每一站可能發生的費用都列了。分兩個方案：A 沒有彎島、B 有彎島 drag queen 演出。以參加者 17 人、工作人員 4 人算：A 小計 32,820、建議請 37,000；B 小計 39,940、建議請 44,000。寫「估」的是還沒報價、先預留的數字（麥克風與 mixer 租金、drag 演出費 6,000 等），問到就改單價。下一步：給團隊看 ➔ 團隊 OK ➔ 跟 Evan 請零用金（T61）。無心戒酒只借場地，不再問店家（Nia 12/9 晚）。期限是建議，配合 T61 12/15", "12/9 Nia", ""], ["T78", "保險與費用", "跟團隊要", "徐揚提供各站場地資料：當時談定的包場費用、飲料與酒點費用", "徐揚", "2026-12-11", "TRUE", "2026-12-09", "12/9 晚收到場地資料截圖。無心兩個方案：A 是 DJ 表演＋黑膠分享，每人 600 含兩杯調酒或飲料，麥克風租用可一起優惠；B 是只喝酒聊天，平日每人低消 400、安排三樓。想加點心的話，另一個方案是每人至少點一桶 Bucket 飲品當低消，餐點優惠價加購。紅包場：入場基本消費 300＋紅包 200＋一人份水果點心 100（最後一項對方寫不確定）。另附共聲島的器材照片當參考：音控用籃子背著 mixer。已整理進「記帳表」分頁（T77）", "12/9 Nia", ""], ["T79", "保險與費用", "跟團隊要", "問 Evan：12/22 的無線麥克風和 mixer 有沒有、誰帶", "Evan", "2026-12-11", "FALSE", "", "徐揚負責發射器和耳機（T80），無線麥克風和 mixer 要問 Evan（Nia 12/9）。Evan 沒有的話就要租，記帳表先預留租金。參考共聲島：音控用籃子背著 mixer 走。期限是建議", "12/9 Nia", ""], ["T80", "保險與費用", "跟團隊要", "追蹤徐揚 12/22 借 silent disco 發射器和耳機", "徐揚", "2026-12-18", "FALSE", "", "徐揚說 12/22 會再去借（Nia 12/9）。借用要不要錢、幾副耳機（至少 17 位參加者加工作人員）一起問。配合 T67 final check。期限是建議\n\n12/12 Nia：徐揚打算 12/22 當天去拿，集合時間定了再請他評估前一天或當天拿。12/3 踩線那次是 15:00 取、20:00 前還，12/22 幾點還也要問\n\n12/13 已選只去九五：15:15 集合，設備要在 14:45 前送到電影公園（工作人員與 Chicano 14:45 到、試麥克風）；活動 19:00 結束、19:30 收完。訊息草稿在對話裡，Nia 自己傳", "12/9 Nia", ""], ["T81", "保險與費用", "我要做", "問紅包場：那 100 元是水果點心還是服務費；費用當天付還是要先付", "紅包場老闆娘", "2026-12-11", "FALSE", "", "12/9 場地資料寫「一人份水果點心 100」、對方也不確定，12/3 踩點記的是服務費含瓜子花生水果茶，金額一樣，名目要對。問到填進記帳表。12/9 晚 Nia：無心戒酒只借場地，不再問店家任何問題，原本這題裡無心的部分已劃掉。期限是建議", "12/9 場地資料", ""], ["T82", "展場共通", "我要做", "盡快定 BAR 物料清單：紅包場、disco、彎島 drag 三個主題，每個主題要借哪些東西列清楚", "", "2026-12-10", "FALSE", "", "Nia 12/9 晚：這是第一重點。無心戒酒從清單劃掉。drag 主題的物件照紅包場分「入場」「看秀」，內容等訪問彎島（T74）；彎島不合作的話，也要另找店家提供物料和歌單。接 T05（交 Tina 判斷）、T06（搜集物件）\n\n12/12 Nia：物件 12/20 前要蒐集到位，清單要先定才來得及", "12/9 Nia", ""], ["T83", "展場共通", "我要做", "發訊息到 Discord 群組借物料", "Discord 群組", "2026-12-10", "FALSE", "", "Nia 12/9 晚：明天開始準備，清單（T82）定了就發。借來的物件撤展（1/17）後歸還（T09）\n\n12/12 Nia：借來的物件 12/20 前要到手", "12/9 Nia", ""], ["T84", "當天流程", "我要做", "盤點路線上給民眾的東西有沒有都準備好：硬體（麥克風、發射器、耳機、mixer）、紅包袋、點歌單、導引網頁、紀念小物", "", "2026-12-12", "FALSE", "", "Nia 12/9 晚：第二重點。硬體：發射器和耳機徐揚借（T80）、無線麥克風和 mixer 問 Evan（T79）。紅包袋、點歌單、導覽單、小紙條看 T68；紀念小物看 T69；網頁看 T85。費用都記在記帳表分頁（T77）。T67 final check 用這份清單。期限是建議\n\n12/12 Nia：小旗子跟行動電源我們自己備著（通話時沒談，Nia 認為要備）", "12/9 Nia", ""], ["T85", "當天流程", "我要做", "做網頁版導引地圖：整條路線，disco 段放當年舊照，最後一站放 drag queen 表演介紹", "", "2026-12-14", "FALSE", "", "Nia 12/9 晚：網頁一定要做（T56 網頁部分定案）。舊照來源看 T21（聯合報系授權要報價）；drag 介紹等訪問彎島（T74）和文創同意（T76）。可以跟 T65 rundown 路線圖一起做。期限是建議\n\n12/12 Nia：這個網頁就是對外版 rundown，讓參加者知道路線經過哪裡、每站代表什麼（一兩句）、最後在哪結束。對內版另做一個網頁（T65）", "12/9 Nia", ""], ["T86", "展場共通", "我要做", "看 BAR 台路線的展板資訊有沒有錯字或要調整的地方，回覆在群組", "群組（統一給編輯）", "2026-12-10", "FALSE", "", "群組 @All：請大家看自己負責路線的展板資訊，有錯植或要調整的，明天回覆在群組，會統一給編輯整理。設計資料夾：https://drive.google.com/drive/u/0/folders/1ZsC-cfUTHlpXEkquEl4NaQGs8xEEAq_r 。12/10 校對結果：資料夾裡沒有 BAR 台主展板（只有郊山、廟街、茶山、繪本、鐵道），Nia 說很可能因為 BAR 內容還沒定，設計還沒開始做，之後出來再看；入口數據牆「腦科學研究發現 14 歲聽過的歌最難遺忘」出處應是 2018 紐時 Spotify 數據分析，建議改寫；「聽黑膠平均 20 分鐘換面」建議「平均」改「大約」；入口論述第五個場域寫「餐桌」，跟 BAR 對不上，待 Nia 決定要不要提；入口論述有逗號前空格與半形分號。群組回覆草稿在對話裡，Nia 自己送\n\n12/12 Nia：沒有 BAR 展板是因為她這邊還沒給內容，不用問 Tina", "12/10 群組", ""], ["T87", "當代酒吧", "跟對方要", "傳清單請 Toby 填：drag 代表 10 首歌、代表物件與可借件數、代表材質（亮片）確認、12/22 到場人數與換裝空間、旅平險連結；附訪談稿請他核對人名店名", "Toby（彎島）", "2026-12-11", "TRUE", "2026-12-11", "Nia 訪談中說會後整理清單請 Toby 填，訪談稿也會先給他確認。清單草稿在 000_Agent/state/交辦/ER-20261210-1950_彎島Toby訪談稿.md 最後一段，Nia 審過自己送。旅平險連結、物件交件日（等 T70）還要補。期限是建議。12/11 Toby 已回填：10 首歌、6 樣物件（假髮、大尺碼高跟鞋、束腹墊臀胸墊、亮片舞台服、打賞道具鈔、《囍宴》Yolanda 10 週年海報）、材質寫「亮片或水晶」、隨行工作人員 1 位、換裝要一間休息室或會議室、設備要麥克風；核對題回覆：派對是 CUM PARTY、WERK PARTY，主理人 Alvin（Café DALIDA 老闆），Paradise Party 主辦人 Victor，合夥人 Patty（半伴旅遊創辦人），停辦原因寫法可以。12/11 Nia：12/22 由 Toby 的合夥人隨皇后一起踩點（Toby 文件寫合夥人是 Patty），旅平險要一起填。物件與歌單已補進 Tina 文本（T90）", "12/10 彎島訪談", ""], ["T88", "當天流程", "我要做", "先跟 Chicano 對好 12/22 歌單，再給彎島挑選或調整", "DJ Chicano ➔ Toby", "2026-12-14", "FALSE", "", "Toby 12/10 說可以配合主題，想先看歌曲選擇。可以跟 T72（告訴 Chicano 彎島會一起表演）一起講。期限是建議\n\n12/12 Nia：跟 Chicano 要他 12/22 在無心戒酒放歌時會放的歌單，交給彎島決定在哪幾首跳舞。訊息草稿在 ER-20261211-1213_記憶中心提問草稿.md 第 1 則，請他 12/16 前傳（建議）\n\n12/12 通話：Chicano 當天隨機放、邊放邊介紹，沒有固定歌單。先把他給展覽的歌單交彎島評估。彎島歌單裡他只有 Madonna〈Vogue〉的黑膠，其他只有數位檔；數位要多帶一台電腦、音質跟黑膠不同；借黑膠他覺得很難。等彎島評估再定。期限改 12/14（建議）", "12/10 彎島訪談", ""], ["T89", "當天流程", "我要做", "確認 12/22 最後一站皇后換裝的休息室或區域、表演位置，回覆 Toby", "場地 ➔ Toby", "2026-12-12", "FALSE", "", "Nia 訪談中說她來問。12/9 Nia 說過無心戒酒只借場地、不再問店家問題，這題是當天場地需求，要不要透過徐揚或 Diane 問待 Nia 決定。演出長度 Toby 說五到十分鐘，Evan 12/9 說 30 分鐘內，做 rundown（T65）前要對。期限是建議\n\n12/12 Nia：她自己問無心戒酒（這題是「不問店家」的例外）。訊息草稿在 ER-20261211-1213_記憶中心提問草稿.md 第 2 則：換裝空間、表演位置\n\n12/13 無心戒酒老闆回：表演從 DJ 台附近開始，整個一樓都能用，桌椅可以配合調，要留空的位置先講；換裝借四樓實驗室，要走樓梯。老闆問 17:30 是表演者和工作人員先到還是整團一起到，店家原本安排 18:00 開店後入場，提早到要說幾點、幾位。回老闆與回 Toby 的草稿在對話裡，Nia 自己傳。整團 17:30 進場要不要加錢等老闆回（12/8 記過店家不希望場租以外的時間用場地，當天提前進場每小時加 1 萬）", "12/10 彎島訪談", ""], ["T90", "當代酒吧", "我要做", "drag 展場文字（觀眾讀的版本）審過後交 Tina 與編輯，格式照 12/8 交 Tina 的紅包場、disco 那版", "Tina 團隊（編輯）", "2026-12-11", "FALSE", "", "12/10 晚第二版（Nia 回饋後）：大標不用妮妮雅（她屬瘋家，跟彎島不同單位）；脈絡以 Toby 口述為主，搜尋的三處標來源 7（鏡週刊 2024/8/10）；停辦原因用 Toby 的健身房版本，毒品改寫成「地下派對被貼上負面標籤」。同晚 Nia 要求補上鏡週刊內容，已在彎島介紹前加「鏡週刊報導補充（來源 7）」一段並附報導連結 https://www.mirrormedia.mg/story/20240802pol001 ，跟 Toby 口述不同處另外標出。已放進 Tina 那份文本第一分頁最下面 https://docs.google.com/document/d/1nzsthXE6-DpTWwArIOeCMm4o6CwiZlT-57zTRqPdsvc/edit 。給 Toby 回填的文件（未分享）https://docs.google.com/document/d/1vWjbER6xEUdrMuJDb_w8QkxsKzFXaTOkdXWEq1ckajY/edit 。12/11 Toby 回填的物件與歌單已補進 Tina 文本（第一分頁、物件清單分頁、歌單分頁），飲品仍待補。12/11 核對題全部改進正文：Victor、Alvin、Patty（半伴旅遊創辦人）、材質「亮片或水晶」、2010 年那段加上 CUM PARTY、WERK PARTY。下一步：Nia 看過後通知 Tina 與編輯；待確認 Café DALIDA 現況、文創同不同意（T76）。期限是建議\n\n12/12 Nia：變裝皇后取代當代酒吧所有相關內容，不用等文創（T76 結案）。Nia 看過就能交 Tina 與編輯", "12/10 Nia", ""], ["T91", "展場共通", "跟對方要", "請 Evan 確認他提的展場「給觀眾玩的 DJ 台」做法能不能執行", "Evan", "2026-12-15", "FALSE", "", "12/12 Nia：Evan 之前提過展場要放一個讓大家玩的 DJ 台，目前沒有結論。vault 裡只有 12/2、12/4 會議提到展區有 DJ 台，Evan 提的具體做法沒有紀錄。併進提問草稿第 5 則問 Evan。佈展 12/21 開始，期限是建議", "12/12 Nia", ""], ["T92", "當天流程", "跟對方要", "跟 Chicano 確認：19:30 後 DJ 設備由他處理（怎麼載走）；集合前 30 分鐘到電影公園試麥克風；路線改成紅包場 ➔ 萬年 ➔ 獅子林", "DJ Chicano", "2026-12-14", "FALSE", "", "12/12 Nia 排 rundown 時提出。路線改順序是因為紅包場（漢中街 42 號）在萬年和獅子林中間，先萬年再獅子林不用回頭，也解決他 12/12 群組說的繞路。rundown 草稿：000_Agent/state/交辦/ER-20261212-2234_記憶中心1222rundown草稿.md。期限是建議\n\n12/13 已選只去九五、佳佳不去：15:15 集合，Chicano 14:45 到試麥克風；17:30 接線、18:00 開演。訊息草稿在對話裡，Nia 自己傳", "12/12 Nia", ""], ["T93", "當天流程", "我要做", "跟紅包場老闆娘改時間：原本約 16:00～17:00，改成 15:43～16:43", "紅包場老闆娘", "2026-12-14", "FALSE", "", "12/12 rundown：要 18:00 準時開演、紅包場又保留一小時，從 16:00 出發排不進去，紅包場要提前。可以跟 T81（100 元名目、怎麼付）一起問。期限是建議\n\n12/13 已選只去九五（Nia），紅包場改 15:43～16:43。訊息草稿在對話裡，Nia 自己傳", "12/12 rundown", ""], ["T94", "帶路人", "跟對方要", "跟彎島討論民眾團：先用補件資料讓他們了解夜場線脈絡，不等 12/22 走完就直接進入規劃", "Toby（彎島）", "2026-12-16", "FALSE", "", "12/15 Nia：台北文創希望 12/24 開展時民眾團細節就公告，並開放 Accupass 報名。夜場線民眾團交給彎島，但彎島還沒踩點，不知道怎麼講，原本想等 12/22 走完再規劃。Nia 想先給彎島一份補件資料（路線、各站時間與講點、rundown、費用、器材），讓他們先懂脈絡、直接開始規劃。期限是建議，因為 12/24 要公告，Accupass 上架資料要更早給（對照 T73）", "12/15 Nia", ""]], "nodes": [["泡泡", "分支", "說明", "地點", "聯絡人"], ["展場共通", "展場", "三個場域共用的文字、物件、音樂", "松菸展場 BAR 區 6×6 公尺", "Tina 團隊、Evan、Diane"], ["紅包場", "展場", "1960 年代，還在營業", "金鑽大歌廳", "老闆娘"], ["disco", "展場", "1980 年代，店都不在了", "獅子林、萬年一帶（米奇星、西閣樓）", "DJ Chicano"], ["當代酒吧", "展場", "當代，彎島 drag queen 跟著 Chicano 打碟表演", "無心戒酒（只借場地，展場不介紹）", "Toby（彎島群組）"], ["唱片行", "展場", "1990 到 2000 年代，只在路線上", "九五樂府、佳佳唱片", "徐揚（有兩間店的聯絡人）"], ["帶路人", "帶逛", "12/22 KOL 前導團與之後的民眾團", "西門町路線", "DJ Chicano"], ["網紅與名單", "帶逛", "誰來、幾個人", "報名表單", "Lumos、Yuka"], ["當天流程", "帶逛", "12/22（二）時間、設備、導覽", "電影公園集合 ➔ 紅包場 ➔ 萬年、獅子林 ➔ 九五樂府 ➔ 無心戒酒", "Diane、徐揚、Stanley"], ["保險與費用", "帶逛", "旅平險、支出、採買", "", "Evan、頤倍"], ["範圍與交接", "專案", "我的範圍、檔案、總表", "", "Evan、Diane"]]}</script>
+<script>
+(function(){
+"use strict";
+var SHEET="1q5aMeyiNXwLX3NhU9S__Sd-BczvIm87Y0x04aPxq2SA", SERVER="Google Sheets", SNAP_AT="12/15 21:30";
+var KEY1="2026-12-22", KEY2="2026-12-24";
+var TYPES=["我要做","跟對方要","回覆對方","跟團隊要","呈現給觀眾"];
+var BRANCH_ORDER=["展場","帶逛","專案"];
+var snap=JSON.parse(document.getElementById("snap").textContent);
+var S={open:false,route:[],tasks:[],nodes:[],sel:null,live:false,mcp:null,busy:{}};
+
+function $(id){return document.getElementById(id)}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
+function pad(n){return (n<10?"0":"")+n}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function normDate(v){
+  if(v==null)return "";var s=String(v).trim();if(!s)return "";
+  var m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);if(m)return m[1]+"-"+pad(+m[2])+"-"+pad(+m[3]);
+  m=s.match(/^(\d{1,2})[\/.](\d{1,2})$/);if(m)return "2026-"+pad(+m[1])+"-"+pad(+m[2]);
+  return "";
+}
+function toDate(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function diff(a,b){return Math.round((toDate(a)-toDate(b))/86400000)}
+function md(s){if(!s)return "";var p=s.split("-");return (+p[1])+"/"+(+p[2])}
+function isTrue(v){return v===true||String(v).trim().toUpperCase()==="TRUE"}
+
+function parseTasks(values){
+  if(!values||!values.length)return [];
+  var h=values[0].map(function(x){return String(x).trim()}),ix={};
+  ["編號","泡泡","類型","項目","對象","期限","完成","完成日","補充","來源"].forEach(function(k){ix[k]=h.indexOf(k)});
+  var out=[];
+  for(var i=1;i<values.length;i++){
+    var r=values[i]||[];var g=function(k){return ix[k]<0||r[ix[k]]==null?"":String(r[ix[k]]).trim()};
+    if(!g("項目"))continue;
+    out.push({row:i+1,id:g("編號"),node:g("泡泡"),type:g("類型"),text:g("項目"),who:g("對象"),due:normDate(g("期限")),
+      done:isTrue(ix["完成"]<0?"":r[ix["完成"]]),doneAt:normDate(g("完成日")),note:g("補充"),src:g("來源")});
+  }
+  return out;
+}
+function parseNodes(values){
+  if(!values||!values.length)return [];
+  var out=[];
+  for(var i=1;i<values.length;i++){var r=values[i]||[];if(!r[0])continue;
+    out.push({name:String(r[0]).trim(),branch:String(r[1]||"").trim(),desc:String(r[2]||"").trim(),place:String(r[3]||"").trim(),contact:String(r[4]||"").trim()});}
+  return out;
+}
+function payloadValues(p){
+  if(p==null)return null;
+  if(typeof p==="string"){try{p=JSON.parse(p)}catch(e){return null}}
+  if(Array.isArray(p))return p;
+  if(p.values)return p.values;
+  if(p.content&&p.content.values)return p.content.values;
+  if(p.valueRange&&p.valueRange.values)return p.valueRange.values;
+  return null;
+}
+
+/* 計算 */
+function stat(list){
+  var t=todayStr(),o={total:list.length,done:0,late:0,open:0};
+  list.forEach(function(x){if(x.done)o.done++;else{o.open++;if(x.due&&x.due<t)o.late++;}});
+  return o;
+}
+function byNode(name){return S.tasks.filter(function(x){return x.node===name})}
+function byBranch(b){var names=S.nodes.filter(function(n){return n.branch===b}).map(function(n){return n.name});
+  return S.tasks.filter(function(x){return names.indexOf(x.node)>=0})}
+function waiting(x){return x.type==="跟對方要"||x.type==="跟團隊要"||x.type==="回覆對方"}
+function sortDue(a,b){var x=a.due||"9999",y=b.due||"9999";return x<y?-1:x>y?1:0}
+
+/* 頁首 */
+function renderTop(){
+  var t=todayStr(),all=stat(S.tasks);
+  $("stamp").textContent=t.replace(/-/g,"/")+" 的狀態";
+  $("c1").textContent=Math.max(0,diff(KEY1,t));
+  $("c2").textContent=Math.max(0,diff(KEY2,t));
+  var one=$("one");clear(one);
+  var wait=S.tasks.filter(function(x){return !x.done&&waiting(x)}).length;
+  one.appendChild(document.createTextNode("做完 "+all.done+" 件、還有 "+all.open+" 件。"));
+  if(all.late){var em=el("em",null,"過期 "+all.late+" 件");one.appendChild(em);one.appendChild(document.createTextNode("，"))}
+  else one.appendChild(document.createTextNode("沒有過期的，"));
+  one.appendChild(document.createTextNode("其中 "+wait+" 件在等別人。"));
+  var ol=$("days");clear(ol);
+  var start="2026-12-04",n=diff(KEY2,start);
+  for(var i=0;i<=n;i++){
+    var d=toDate(start);d.setDate(d.getDate()+i);
+    var s=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+    var li=el("li");if(s<t)li.className="past";if(s===t)li.className="today";
+    if(s===KEY1||s===KEY2)li.className+=" key";
+    if(s>="2026-12-21"&&s<="2026-12-23")li.className+=" setup";
+    li.appendChild(el("b","num",md(s)));
+    var c=S.tasks.filter(function(x){return !x.done&&x.due===s}).length;
+    li.appendChild(el("i","num",c?String(c):""));
+    li.appendChild(el("u",null,s===t?"今天":s===KEY1?"前導團":s===KEY2?"開展":s==="2026-12-14"?"進場":(s==="2026-12-21"||s==="2026-12-23")?"佈展":""));
+    ol.appendChild(li);
+  }
+}
+
+/* 先後順序 */
+var WD=["日","一","二","三","四","五","六"];
+function addDays(s,n){var d=toDate(s);d.setDate(d.getDate()+n);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function orderList(){
+  var open=S.tasks.filter(function(x){return !x.done&&x.type!=="呈現給觀眾"});
+  return open.sort(function(a,b){return sortDue(a,b)||((waiting(b)?1:0)-(waiting(a)?1:0))||(a.row-b.row)});
+}
+function noteLines(t){
+  t=String(t).replace(/\r/g,"");
+  t=t.replace(/\s*([①②③④⑤⑥⑦⑧⑨⑩])/g,"\n$1");
+  t=t.replace(/【/g,"\n【");
+  t=t.replace(/([。；])\s*/g,"$1\n");
+  return t.split("\n").map(function(l){return l.trim()}).filter(Boolean);
+}
+function orderRow(x,rank){
+  var t=todayStr(),row=el("div","orow"+(S.busy[x.row]?" busy":""));
+  row.appendChild(el("span","rank num",String(rank)));
+  var tap=el("span","tap"),cb=el("input");cb.type="checkbox";cb.id="ob-"+x.row;cb.checked=x.done;
+  cb.disabled=!S.live||!!S.busy[x.row];
+  if(!S.live)cb.title="這個畫面目前只能看，打勾請開試算表";
+  cb.addEventListener("change",function(){toggle(x,cb.checked)});
+  tap.appendChild(cb);row.appendChild(tap);
+  var wrap=el("span");
+  if(x.due&&x.due<t)wrap.appendChild(el("span","pill late","過期 "+md(x.due)));
+  wrap.appendChild(el("span","pill wait",waiting(x)?"先發出去":"自己做"));
+  var sug=/期限是建議/.test(x.note);
+  if(sug)wrap.appendChild(el("span","pill sug","期限是建議"));
+  var lb=el("label",null,x.text);lb.htmlFor=cb.id;wrap.appendChild(lb);
+  var note=x.note.replace(/[。，；]?\s*期限是建議/,"").trim();
+  var meta=[];if(x.who)meta.push((waiting(x)?"找 ":"交給 ")+x.who);meta.push(x.node);
+  wrap.appendChild(el("small",null,meta.join("｜")));
+  if(note){
+    var det=el("details","more");var sm=el("summary",null,"看細節");det.appendChild(sm);
+    var box=el("div","lines");
+    noteLines(note).forEach(function(l){box.appendChild(el("p",null,l))});
+    det.appendChild(box);wrap.appendChild(det);
+  }
+  row.appendChild(wrap);
+  return row;
+}
+function renderThree(){
+  var t=todayStr(),tm=addDays(t,1),list=orderList(),box=$("three");clear(box);
+  if(!list.length){box.appendChild(el("p","none","沒有還沒完成的項目。"));return}
+  var groups=[],cur=null;
+  list.forEach(function(x){
+    var k=!x.due?"none":x.due<t?"late":x.due;
+    if(!cur||cur.k!==k){cur={k:k,items:[]};groups.push(cur)}
+    cur.items.push(x);
+  });
+  var rank=0;
+  groups.forEach(function(g){
+    var title,side=g.items.length+" 件";
+    if(g.k==="late")title="昨天以前該完成";
+    else if(g.k==="none")title="還沒有期限";
+    else{
+      var w="（"+WD[toDate(g.k).getDay()]+"）",n=diff(g.k,t);
+      title=(g.k===t?"今天 ":g.k===tm?"明天 ":"")+md(g.k)+w;
+      if(g.k===KEY1)title+=" KOL 前導團";
+      if(n>1)side="還有 "+n+" 天｜"+side;
+    }
+    var sec=el("div","grp"+(g.k==="late"?" alert":""));
+    var h=el("div","ghead");h.appendChild(el("h3","num",title));h.appendChild(el("span","num",side));sec.appendChild(h);
+    g.items.forEach(function(x){rank++;sec.appendChild(orderRow(x,rank))});
+    box.appendChild(sec);
+  });
+}
+
+/* 泡泡 */
+function bubble(name,st,cls,size){
+  var b=el("button","bub "+cls);b.type="button";
+  var disc=el("span","disc");
+  var r=(size/2)-4,C=2*Math.PI*r,frac=st.total?st.done/st.total:0;
+  var svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 "+size+" "+size);
+  ["trk","arc"].forEach(function(k){var c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    c.setAttribute("cx",size/2);c.setAttribute("cy",size/2);c.setAttribute("r",r);c.setAttribute("class",k);
+    if(k==="arc"){c.setAttribute("stroke-dasharray",(C*frac)+" "+C);if(!frac)c.setAttribute("stroke-opacity","0")}
+    svg.appendChild(c)});
+  disc.appendChild(svg);disc.appendChild(el("b",null,name));b.appendChild(disc);
+  b.appendChild(el("span","frac num","完成 "+st.done+"/"+st.total));
+  var flag=st.late?"過期 "+st.late:st.open?"還缺 "+st.open:"都完成";
+  if(st.late)b.className+=" late";if(!st.open&&st.total)b.className+=" alldone";
+  b.appendChild(el("span","flag num",flag));
+  b.setAttribute("aria-label",name+"，完成 "+st.done+" 之 "+st.total+"，"+flag);
+  return b;
+}
+function renderTree(){
+  var rr=$("rootrow");clear(rr);
+  var root=bubble("BAR 台",stat(S.tasks),"root",136);root.tabIndex=-1;root.id="b-root";rr.appendChild(root);
+  var br=$("branches");clear(br);
+  BRANCH_ORDER.forEach(function(bn){
+    var nodes=S.nodes.filter(function(n){return n.branch===bn});if(!nodes.length)return;
+    var wrap=el("div","branch");wrap.style.flex=nodes.length+" 1 0";
+    var head=bubble(bn,stat(byBranch(bn)),"mid",104);head.dataset.branch=bn;head.tabIndex=-1;head.style.cursor="default";wrap.appendChild(head);
+    var lv=el("div","leaves");
+    nodes.forEach(function(n){
+      var b=bubble(n.name,stat(byNode(n.name)),"leaf"+(S.sel===n.name?" sel":""),88);
+      b.dataset.node=n.name;b.setAttribute("aria-pressed",S.sel===n.name?"true":"false");
+      b.addEventListener("click",function(){if(S.sel===n.name)S.open=!S.open;else{S.sel=n.name;S.open=true}renderTree();renderDetail();});
+      lv.appendChild(b);
+    });
+    wrap.appendChild(lv);br.appendChild(wrap);
+  });
+  requestAnimationFrame(wires);
+}
+function wires(){
+  var svg=$("wires"),tree=$("tree");clear(svg);
+  if(getComputedStyle(svg).display==="none")return;
+  var base=tree.getBoundingClientRect();
+  function disc(b){return b.querySelector(".disc").getBoundingClientRect()}
+  function path(a,b){
+    var x1=a.left+a.width/2-base.left,y1=a.bottom-base.top,x2=b.left+b.width/2-base.left,y2=b.top-base.top,my=(y1+y2)/2;
+    var p=document.createElementNS("http://www.w3.org/2000/svg","path");
+    p.setAttribute("d","M"+x1+" "+y1+" C"+x1+" "+my+" "+x2+" "+my+" "+x2+" "+y2);svg.appendChild(p);
+  }
+  var root=disc($("b-root"));
+  Array.prototype.forEach.call(document.querySelectorAll(".branch"),function(w){
+    var head=w.querySelector(".bub.mid");path(root,disc(head));
+    var hb=w.getBoundingClientRect();
+    var a=disc(head);
+    Array.prototype.forEach.call(w.querySelectorAll(".bub.leaf"),function(l){
+      var d=disc(l);
+      /* 第二排以後的泡泡，線從上一排的空隙走，避免穿過別的泡泡：只畫到第一排 */
+      var firstTop=disc(w.querySelector(".bub.leaf")).top;
+      if(Math.abs(d.top-firstTop)<4)path(a,d);
+    });
+  });
+}
+
+/* 六格 */
+function itemRow(x){
+  var row=el("div","item"+(x.done?" done":"")+(S.busy[x.row]?" busy":""));
+  var tap=el("span","tap");
+  var cb=el("input");cb.type="checkbox";cb.id="cb-"+x.row;cb.checked=x.done;
+  cb.disabled=!S.live||!!S.busy[x.row];
+  if(!S.live)cb.title="這個畫面目前只能看，打勾請開試算表";
+  cb.addEventListener("change",function(){toggle(x,cb.checked)});
+  tap.appendChild(cb);row.appendChild(tap);
+  var lb=el("label",null,x.text);lb.htmlFor=cb.id;
+  var meta=[];
+  if(x.done)meta.push("完成 "+(x.doneAt?md(x.doneAt):"日期沒記"));
+  else if(x.due){var t=todayStr();meta.push((x.due<t?"過期 ":"期限 ")+md(x.due))}
+  if(x.who)meta.push("對象 "+x.who);
+  if(x.note)meta.push(x.note);
+  var wrap=el("span");wrap.appendChild(lb);
+  if(meta.length){var sm=el("small",null,meta.join("｜"));if(!x.done&&x.due&&x.due<todayStr())sm.style.color="var(--red)";wrap.appendChild(sm)}
+  row.appendChild(wrap);
+  return row;
+}
+function listRow(x){
+  var row=el("div","li2"+(x.done?" done":""));row.appendChild(el("span",null,x.text));
+  var meta=[];
+  if(x.done)meta.push("完成 "+(x.doneAt?md(x.doneAt):"日期沒記"));
+  else if(x.due){var t=todayStr();meta.push((x.due<t?"過期 ":"期限 ")+md(x.due))}
+  if(x.who)meta.push("對象 "+x.who);
+  if(meta.length){var sm=el("small",null,meta.join("｜"));if(!x.done&&x.due&&x.due<todayStr())sm.style.color="var(--red)";row.appendChild(sm)}
+  return row;
+}
+function cell(title,list,empty){
+  var c=el("div","cell");c.appendChild(el("h4",null,title));
+  if(!list.length)c.appendChild(el("p","none",empty));
+  else list.slice().sort(function(a,b){return (a.done-b.done)||sortDue(a,b)}).forEach(function(x){c.appendChild(listRow(x))});
+  return c;
+}
+function renderDetail(){
+  var box=$("detail");clear(box);box.className="detail"+(S.open?"":" closed");
+  var n=S.nodes.filter(function(x){return x.name===S.sel})[0];if(!n)return;
+  var list=byNode(n.name),st=stat(list);
+  var head=el("div","dhead");var bt=el("button","dtoggle");bt.type="button";bt.setAttribute("aria-expanded",S.open?"true":"false");
+  var tx=el("span");tx.appendChild(el("h3",null,n.name));tx.appendChild(el("p",null,n.desc+"｜完成 "+st.done+"/"+st.total+(st.late?"，過期 "+st.late:"")));
+  bt.appendChild(tx);bt.appendChild(el("span","arrow",S.open?"收起清單":"展開清單"));
+  bt.addEventListener("click",function(){S.open=!S.open;renderDetail()});
+  head.appendChild(bt);box.appendChild(head);
+  if(!S.open)return;
+  var six=el("div","six");
+  var c0=el("div","cell");c0.appendChild(el("h4",null,"聯絡人"));
+  var dl=el("dl");
+  dl.appendChild(el("dt",null,"找誰"));dl.appendChild(el("dd",null,n.contact||"待補"));
+  dl.appendChild(el("dt",null,"地點"));dl.appendChild(el("dd",null,n.place||"待補"));
+  c0.appendChild(dl);six.appendChild(c0);
+  function of(t){return list.filter(function(x){return x.type===t})}
+  six.appendChild(cell("我要做",of("我要做"),"目前沒有。"));
+  six.appendChild(cell("我要跟他要什麼",of("跟對方要"),"目前沒有。"));
+  six.appendChild(cell("我要回覆他什麼",of("回覆對方"),"目前沒有。"));
+  six.appendChild(cell("我要跟團隊要什麼",of("跟團隊要"),"目前沒有。"));
+  six.appendChild(cell("要呈現給觀眾什麼",of("呈現給觀眾"),"還沒定。"));
+  box.appendChild(six);
+}
+
+/* 還欠缺 */
+function renderOwed(){
+  var box=$("owed");clear(box);
+  var open=S.tasks.filter(function(x){return !x.done&&waiting(x)});
+  var groups={},order=[];
+  open.forEach(function(x){var k=x.who||"還沒指定對象";if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(x)});
+  order.sort(function(a,b){return groups[b].length-groups[a].length});
+  if(!order.length){box.appendChild(el("p","none","沒有在等別人的項目。"));return}
+  order.forEach(function(k){
+    var w=el("div","who");var h=el("h3",null,k);h.appendChild(el("span","num",groups[k].length+" 件"));w.appendChild(h);
+    var ul=el("ul");groups[k].sort(sortDue).forEach(function(x){
+      var li=el("li");
+      li.appendChild(el("span","pill "+(x.due&&x.due<todayStr()?"late":"wait"),x.type==="回覆對方"?"我要回覆":"等他給"));
+      li.appendChild(document.createTextNode(x.text));
+      var meta=[x.node];if(x.due)meta.push("期限 "+md(x.due));if(x.note)meta.push(x.note);
+      li.appendChild(el("small",null,meta.join("｜")));ul.appendChild(li)});
+    w.appendChild(ul);box.appendChild(w);
+  });
+}
+
+
+function parseRoute(v){
+  if(!v||!v.length)return [];var h=v[0],out=[];
+  for(var i=1;i<v.length;i++){var r=v[i]||[];if(!r[1])continue;var o={};h.forEach(function(k,j){o[k]=r[j]==null?"":String(r[j])});out.push(o)}
+  return out;
+}
+function taskById(id){return S.tasks.filter(function(x){return x.id===id})[0]}
+function renderRoute(){
+  var box=$("route");if(!box)return;clear(box);
+  if(!S.route.length){box.appendChild(el("p","none","試算表「帶逛」分頁還沒有資料。"));return}
+  S.route.forEach(function(o){
+    var li=el("li","stop");li.appendChild(el("div","dot2",o["順序"]||""));
+    var c=el("div","card");var hd=el("div","shd");hd.appendChild(el("h3",null,o["站"]));
+    var sub=[o["時間"],o["年代"]].filter(Boolean).join("｜");if(sub)hd.appendChild(el("p",null,sub));c.appendChild(hd);
+    var g=el("div","flds");
+    function fld(t,v,wide){var d=el("div","f"+(wide?" wide":""));d.appendChild(el("h4",null,t));if(typeof v==="string")d.appendChild(el("p",null,v));else d.appendChild(v);g.appendChild(d)}
+    fld("會發生什麼",o["會發生什麼"]||"無",true);
+    if(o["誰講或誰帶"])fld("誰講或誰帶",o["誰講或誰帶"]);
+    if(o["費用"]&&o["費用"]!=="無")fld("費用",o["費用"]);
+    if(o["要準備的東西"]&&o["要準備的東西"]!=="無")fld("要準備的東西",o["要準備的東西"],true);
+    /* 還沒確認：引用的任務都完成就不列；再加相關任務裡還沒完成的 */
+    var ul=el("ul","chk"),shown={},cnt=0;
+    String(o["還沒確認"]||"").split("；").forEach(function(cl){
+      cl=cl.trim();if(!cl)return;var ids=cl.match(/T\d+/g)||[];
+      if(ids.length&&ids.every(function(id){var t=taskById(id);return t&&t.done}))return;
+      ids.forEach(function(id){shown[id]=1});ul.appendChild(el("li",null,cl));cnt++;
+    });
+    (String(o["相關任務"]||"").match(/T\d+/g)||[]).forEach(function(id){
+      if(shown[id])return;var t=taskById(id);if(!t||t.done)return;
+      var l=el("li",null,t.text+" ");l.appendChild(el("small",null,"（"+id+(t.due?"，期限 "+md(t.due):"")+(t.who?"，"+t.who:"")+"）"));ul.appendChild(l);cnt++;
+    });
+    if(cnt)fld("還要確認、還要做",ul,true);
+    c.appendChild(g);if(o["來源"])c.appendChild(el("div","src","來源："+o["來源"]));
+    li.appendChild(c);box.appendChild(li);
+  });
+}
+
+function pickDefault(){
+  if(S.sel&&S.nodes.some(function(n){return n.name===S.sel}))return;
+  var best=null,score=-1;
+  S.nodes.forEach(function(n){var st=stat(byNode(n.name));var sc=st.late*100+st.open;if(sc>score){score=sc;best=n.name}});
+  S.sel=best;
+}
+function renderAll(){pickDefault();renderTop();renderThree();renderTree();renderDetail();renderRoute();renderOwed()}
+
+/* 狀態列 */
+function setStatus(kind,text,retry){
+  var s=$("status");s.className="status "+kind;$("statustext").textContent=text;
+  var old=s.querySelector("button");if(old)s.removeChild(old);
+  if(retry){var b=el("button",null,"再試一次");b.type="button";b.addEventListener("click",retry);s.appendChild(b)}
+}
+function hhmm(ms){var d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())}
+function errText(e){
+  var c=e&&e.code;
+  if(c==="needs_reauth")return "Google 試算表的連線過期了。請到 claude.ai 的設定，把連接器 Google Sheets 重新連上。";
+  if(c==="server_not_connected"||c==="selection_required")return "這個帳號還沒接上 Google 試算表。請到 claude.ai 的設定加入連接器 Google Sheets。";
+  if(c==="not_in_manifest"||c==="approval_required"||c==="consent_required"||c==="blocked_by_policy")return "這一頁還沒被允許讀試算表。按「再試一次」後選允許。";
+  if(c==="tool_error")return "試算表回報錯誤，可能是沒有這份試算表的權限。";
+  return "現在讀不到試算表，先顯示備份資料。";
+}
+
+/* 接試算表 */
+var RANGE_T="任務!A1:J300",RANGE_N="泡泡!A1:E40",RANGE_R="帶逛!A1:K40";
+function applyRoute(res){var v=payloadValues(res&&res.payload);if(!v)return;var r=parseRoute(v);if(r.length){S.route=r;renderRoute()}}
+function applyTasks(res){
+  var v=payloadValues(res&&res.payload);if(!v)return false;
+  var t=parseTasks(v);if(!t.length)return false;
+  S.tasks=t;S.live=true;renderAll();
+  var at=res.cache&&res.cache.storedAt?res.cache.storedAt:Date.now();
+  setStatus("live","已接上試算表，資料時間 "+hhmm(at)+"。在這裡打勾會寫回試算表。");
+  return true;
+}
+function applyNodes(res){
+  var v=payloadValues(res&&res.payload);if(!v)return;var n=parseNodes(v);if(n.length){S.nodes=n;renderAll()}
+}
+function loadOnce(){
+  setStatus("","正在讀試算表…");
+  S.mcp.callTool(SERVER,"get_values",{spreadsheetId:SHEET,range:RANGE_T}).then(function(r){
+    if(!applyTasks(r))setStatus("err","試算表回來的格式讀不懂，先顯示備份資料。",loadOnce);
+    else startWatch();
+  },function(e){S.live=false;renderAll();setStatus("err",errText(e),loadOnce)});
+}
+var watching=false;
+function startWatch(){
+  if(watching)return;watching=true;
+  S.mcp.watchTool(SERVER,"get_values",{spreadsheetId:SHEET,range:RANGE_T},function(ev){
+    if(ev.type==="data")applyTasks(ev.result);
+    else{var c=ev.error&&ev.error.code;
+      if(c==="needs_reauth"||c==="server_not_connected"||c==="blocked_by_policy"||c==="approval_required"){S.live=false;renderAll();setStatus("err",errText(ev.error),loadOnce)}}
+  },{refetchInterval:60000});
+  S.mcp.watchTool(SERVER,"get_values",{spreadsheetId:SHEET,range:RANGE_N},function(ev){if(ev.type==="data")applyNodes(ev.result)},{refetchInterval:300000});
+  S.mcp.watchTool(SERVER,"get_values",{spreadsheetId:SHEET,range:RANGE_R},function(ev){if(ev.type==="data")applyRoute(ev.result)},{refetchInterval:300000});
+}
+function toggle(x,checked){
+  if(!S.live||!S.mcp)return;
+  var prev={done:x.done,doneAt:x.doneAt};
+  x.done=checked;x.doneAt=checked?todayStr():"";S.busy[x.row]=true;renderAll();
+  S.mcp.callTool(SERVER,"update_values",{spreadsheetId:SHEET,range:"任務!G"+x.row+":H"+x.row,values:[[checked,checked?todayStr():""]]})
+  .then(function(){delete S.busy[x.row];renderAll();
+    setStatus("live",(checked?"已打勾並記下 ":"已取消 ")+x.id+(checked?"，完成日 "+md(todayStr()):"")+"。");
+    return S.mcp.invalidate(SERVER,"get_values").catch(function(){});
+  },function(e){delete S.busy[x.row];x.done=prev.done;x.doneAt=prev.doneAt;renderAll();
+    setStatus("err","這一筆沒有寫進試算表，已還原。"+errText(e));});
+}
+
+/* 開場：先用備份畫出來，再接試算表 */
+S.tasks=parseTasks(snap.tasks);S.nodes=parseNodes(snap.nodes);S.route=parseRoute(snap.route);
+renderAll();
+setStatus("","這是 "+SNAP_AT+" 的備份資料，只能看。");
+window.addEventListener("resize",function(){requestAnimationFrame(wires)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){requestAnimationFrame(wires)});
+if(window.claude&&typeof window.claude.use==="function"){
+  window.claude.use("mcp").then(function(m){
+    if(!m){setStatus("","這是 "+SNAP_AT+" 的備份資料，只能看。要打勾請開試算表。");return}
+    S.mcp=m;loadOnce();
+  },function(){});
+}else{
+  setStatus("","這是 "+SNAP_AT+" 的備份資料，只能看。要打勾請開試算表。");
+}
+})();
+</script>
+</body>
+</html>

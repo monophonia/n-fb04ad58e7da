@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="12/22 rundown">
+<meta name="theme-color" content="#7A1F2B">
+<title>12/22 BAR 台前導團 rundown（工作人員版）</title>
+<style>
+:root{--bg:#F6F1E7;--card:#FFFFFF;--ink:#1E1A17;--mute:#5E5246;--line:#DDD2C2;--acc:#7A1F2B;--accInk:#FFFFFF;--walk:#EFE8DA;--tbdBg:#FFF1C9;--tbdInk:#5A3B00;--chip:#EFE8DA}
+@media (prefers-color-scheme:dark){:root{--bg:#14110E;--card:#211C17;--ink:#F5EFE4;--mute:#CFC3B3;--line:#3A322A;--acc:#F0B95A;--accInk:#1B1408;--walk:#1B1713;--tbdBg:#4A3606;--tbdInk:#FFE9A8;--chip:#2C251E}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC","Heiti TC",sans-serif;font-size:18px;line-height:1.55;padding-bottom:env(safe-area-inset-bottom)}
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 8px}
+header .eb{font-size:14px;color:var(--mute);letter-spacing:1px}
+header h1{font-size:24px;line-height:1.3;margin-top:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 12px 10px;border-bottom:1px solid var(--line)}
+.now{background:var(--acc);color:var(--accInk);border-radius:14px;padding:12px 16px}
+.now .l{font-size:14px;font-weight:600}
+.now .m{font-size:22px;font-weight:700;line-height:1.3}
+.now .n{font-size:16px;margin-top:2px}
+.tabs{display:flex;gap:8px;margin-top:10px}
+.tabs button{flex:1;font:inherit;font-size:17px;font-weight:600;padding:11px 0;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);min-height:48px}
+.tabs button[aria-pressed="true"]{background:var(--acc);color:var(--accInk)}
+.hard{margin:14px 12px 4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.hard h2{font-size:15px;color:var(--mute);font-weight:600;margin-bottom:6px}
+.hard ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.hard li{font-size:17px}
+.hard b{font-variant-numeric:tabular-nums;margin-right:6px}
+main{padding:6px 12px 40px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;scroll-margin-top:210px}
+.st.cur{border:3px solid var(--acc)}
+.st.done{opacity:.78}
+.st .t{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.st .p{font-size:20px;font-weight:700;margin-top:2px}
+.st .a{display:inline-block;margin-top:6px;font-size:16px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.st .row{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.st .who{display:inline-block;font-size:14px;font-weight:700;background:var(--chip);color:var(--ink);border-radius:6px;padding:1px 8px;margin-bottom:4px}
+.st ul{list-style:none}
+.st li{padding-left:16px;position:relative;margin:4px 0}
+.st li::before{content:"";position:absolute;left:2px;top:.68em;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.st li b{font-weight:700}
+.tbd{display:block;margin-top:10px;background:var(--tbdBg);color:var(--tbdInk);border-radius:10px;padding:8px 12px;font-size:16px;font-weight:600}
+.walk{margin:10px 6px 0;padding:6px 14px;font-size:16px;color:var(--mute);border-left:3px dashed var(--line)}
+.sec{margin:22px 6px 0;font-size:15px;color:var(--mute);font-weight:700;letter-spacing:1px}
+footer{padding:0 18px 40px;font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="eb">臺北文創記憶中心 BAR 台｜工作人員版</div>
+  <h1>12/22（二）KOL 前導團 rundown</h1>
+</header>
+
+<div class="top">
+  <div class="now" id="now"><div class="l" id="nowL"></div><div class="m" id="nowM"></div><div class="n" id="nowN"></div></div>
+  <div class="tabs" role="group" aria-label="切換看誰的工作">
+    <button data-v="all" aria-pressed="true">全部</button>
+    <button data-v="c" aria-pressed="false">Chicano</button>
+    <button data-v="s" aria-pressed="false">工作人員</button>
+  </div>
+</div>
+
+<section class="hard">
+  <h2>不能晚的時間</h2>
+  <ul>
+    <li><b>15:40</b>準時出發</li>
+    <li><b>16:00</b>紅包場入場</li>
+    <li><b>17:00</b>紅包場出門</li>
+    <li><b>17:30</b>到無心戒酒</li>
+    <li><b>18:00</b>準時開演</li>
+    <li><b>19:00</b>準時結束</li>
+    <li><b>19:30</b>場地收完</li>
+  </ul>
+</section>
+
+<main id="list"></main>
+
+<footer>
+  <p>人數 17 位：來賓 10 位（含灣島皇后與 Patty）、工作人員 7 位。</p>
+  <p>步行時間是 Google 地圖時間再加 3 分鐘。</p>
+  <p id="ver">更新：2026-12-18</p>
+</footer>
+
+<script>
+var MAP='https://www.google.com/maps/search/?api=1&query=';
+var D=[
+ {sec:'行前'},
+ {s:'15:00',e:'15:30',t:'15:00',p:'電影公園',addr:'成都路、康定路口',q:'西門町電影主題公園',
+  c:['試麥克風與發射器'],
+  f:['徐揚：15:00 前把 silent disco 發射器與耳機送到','耳機逐一開機對頻','準備報到名單、手舉牌（Diane 帶來）、行動電源、紅包袋','文創跟拍 2 位同時到']},
+ {sec:'當天流程'},
+ {s:'15:30',e:'15:40',t:'15:30～15:40',p:'電影公園：報到',addr:'成都路、康定路口',q:'西門町電影主題公園',
+  c:['開場，說明今天怎麼走'],
+  f:['報到、發耳機','<b>15:35</b> 打電話給還沒到的人']},
+ {s:'15:40',e:'15:40',t:'15:40',p:'準時出發',
+  c:['拿手舉牌帶頭'],
+  f:['押隊','<b>Diane</b> 留在電影公園等晚到的人，陪他直接走到紅包場']},
+ {w:'步行到萬年，約 400 公尺',s:'15:40',e:'15:49'},
+ {s:'15:49',e:'15:52',t:'15:49～15:52',p:'萬年門口',q:'萬年商業大樓',
+  c:['門口講 1980 年代 disco 開場'],
+  f:['晚到的人不等，請他直接去紅包場會合']},
+ {w:'步行到紅包場，約 220 公尺',s:'15:52',e:'15:58'},
+ {s:'15:58',e:'17:00',t:'15:58～17:00',p:'紅包場（金鑽大歌廳）',addr:'漢中街 42 號 6 樓',q:'台北市萬華區漢中街42號',
+  c:['一起入座看秀'],
+  f:['15:58 到樓下，<b>16:00 入場</b>，搭電梯上樓','進場前請大家把耳機掛在脖子上','<b>Nia</b> 先示範怎麼給紅包，再帶大家給','分批下樓、點人數','<b>17:00 一定要出門</b>']},
+ {w:'步行到獅子林，約 190 公尺',s:'17:00',e:'17:06'},
+ {s:'17:06',e:'17:13',t:'17:06～17:13',p:'獅子林前',q:'獅子林商業大樓',
+  c:['disco 主講'],
+  f:['押隊、顧人數']},
+ {w:'步行到九五樂府，約 250 公尺',s:'17:13',e:'17:20'},
+ {s:'17:20',e:'17:23',t:'17:20～17:23',p:'九五樂府門口',addr:'漢口街二段 20 巷 11 號',q:'台北市萬華區漢口街二段20巷11號',
+  c:['門口介紹店家，不進店'],
+  f:['押隊、顧人數']},
+ {w:'步行到無心戒酒，約 350 公尺',s:'17:23',e:'17:30'},
+ {s:'17:30',e:'18:00',t:'17:30～18:00',p:'無心戒酒：接線，其他人自由活動',addr:'成都路 27 巷 4 號',q:'台北市萬華區成都路27巷4號',
+  c:['進店接線，半小時內完成','黑膠器材 17:30 送到店裡'],
+  f:['<b>Nia、Diane</b> 跟 Chicano 進店協助接線','<b>徐揚</b> 在門口招呼，請大家先到附近逛逛，不進店','皇后與 Patty 進店，上四樓實驗室換裝（走樓梯）','<b>17:55</b> 大家回門口集合，點人數']},
+ {s:'18:00',e:'18:50',t:'18:00～18:50',p:'無心戒酒一樓：開演',addr:'成都路 27 巷 4 號',q:'台北市萬華區成都路27巷4號',
+  c:['<b>18:00 準時開演</b>，黑膠打碟、邊放邊講','中段皇后下樓，從 DJ 台附近開始，跟著音樂表演 5 到 10 分鐘'],
+  f:['18:00 入場、收耳機、帶位，入場後才點飲料','來賓 10 位：每人兩杯飲料加一份炸物','工作人員 7 位：每人一杯軟性飲料'],
+  tbd:'待定：皇后幾點下樓、跳哪幾首（歌曲確認後更新）'},
+ {s:'18:50',e:'19:00',t:'18:50～19:00',p:'謝幕、合照',
+  c:['謝幕、合照'],
+  f:['<b>Nia</b> 一起謝幕','<b>19:00 準時結束</b>、散會']},
+ {s:'19:00',e:'19:30',t:'19:00～19:30',p:'收場',
+  c:['拆線'],
+  f:['收場、點耳機數量','<b>19:30 場地收完</b>'],
+  tbd:'待定：黑膠器材誰收、幾點收；silent disco 幾點歸還（徐揚）'}
+];
+function mins(x){var a=x.split(':');return +a[0]*60+ +a[1]}
+function hhmm(m){return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)}
+var list=document.getElementById('list'),view='all',lastCur=-1;
+function ul(a){return '<ul>'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
+function render(){
+  var h='';
+  D.forEach(function(d,i){
+    if(d.sec){h+='<div class="sec">'+d.sec+'</div>';return}
+    if(d.w){h+='<div class="walk" data-i="'+i+'">'+d.s+'　'+d.w+'</div>';return}
+    var showC=view!=='s'&&d.c, showF=view!=='c'&&d.f;
+    if(!showC&&!showF)return;
+    h+='<article class="st" data-i="'+i+'"><div class="t">'+d.t+'</div><div class="p">'+d.p+'</div>';
+    if(d.q)h+='<a class="a" href="'+MAP+encodeURIComponent(d.q)+'" target="_blank" rel="noopener">'+(d.addr?d.addr+'　':'')+'開地圖</a>';
+    if(showC)h+='<div class="row"><span class="who">Chicano</span>'+ul(d.c)+'</div>';
+    if(showF)h+='<div class="row"><span class="who">工作人員</span>'+ul(d.f)+'</div>';
+    if(d.tbd)h+='<span class="tbd">'+d.tbd+'</span>';
+    h+='</article>';
+  });
+  list.innerHTML=h; lastCur=-1; tick(true);
+}
+function nowMin(){
+  var m=location.search.match(/[?&]t=(\d{1,2}):(\d{2})/);
+  if(m)return {on:true,m:+m[1]*60+ +m[2]};
+  var n=new Date();
+  var on=n.getFullYear()===2026&&n.getMonth()===11&&n.getDate()===22;
+  return {on:on,m:n.getHours()*60+n.getMinutes(),d:n};
+}
+function tick(scroll){
+  var L=document.getElementById('nowL'),M=document.getElementById('nowM'),N=document.getElementById('nowN');
+  var t=nowMin(), items=D.map(function(d,i){return d.s?{i:i,s:mins(d.s),e:mins(d.e),d:d}:null}).filter(Boolean);
+  document.querySelectorAll('.st').forEach(function(el){el.classList.remove('cur','done')});
+  if(!t.on){
+    var days=Math.ceil((new Date(2026,11,22)-new Date(t.d.getFullYear(),t.d.getMonth(),t.d.getDate()))/864e5);
+    L.textContent='12/22（二）';
+    M.textContent=days>0?'還有 '+days+' 天':'活動已結束';
+    N.textContent='工作人員 15:00 到，15:30 集合，15:40 出發';
+    return;
+  }
+  var cur=null,next=null;
+  items.forEach(function(x){if(t.m>=x.s&&t.m<x.e)cur=x; if(!next&&x.s>t.m&&!x.d.w)next=x});
+  items.forEach(function(x){var el=document.querySelector('.st[data-i="'+x.i+'"]');if(!el)return;if(x.e<=t.m)el.classList.add('done');if(cur&&x.i===cur.i)el.classList.add('cur')});
+  if(t.m<mins('15:00')){L.textContent='今天';M.textContent='15:00 電影公園';N.textContent='還有 '+(mins('15:00')-t.m)+' 分鐘'}
+  else if(t.m>=mins('19:30')){L.textContent='今天';M.textContent='收工，辛苦了';N.textContent=''}
+  else{
+    L.textContent='現在 '+hhmm(t.m);
+    M.textContent=cur?(cur.d.w||cur.d.p):'移動中';
+    N.textContent=next?('下一站 '+next.d.s+' '+next.d.p.split('：')[0]+'，還有 '+(next.s-t.m)+' 分鐘'):'';
+  }
+  if(cur&&cur.i!==lastCur&&scroll!==false){var el=document.querySelector('[data-i="'+cur.i+'"]');if(el){lastCur=cur.i;el.scrollIntoView({block:'start',behavior:'auto'})}}
+}
+document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){view=b.dataset.v;document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});try{localStorage.setItem('v',view)}catch(e){}render()})});
+try{var sv=localStorage.getItem('v');if(sv){view=sv;document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.v===view)})}}catch(e){}
+render(); tick(true); setInterval(function(){tick(true)},20000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tick(true)});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+</script>
+</body>
+</html>

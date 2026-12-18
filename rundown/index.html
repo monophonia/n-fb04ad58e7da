@@ -83,23 +83,23 @@ footer{padding:0 18px 40px;font-size:14px;color:var(--mute)}
 <footer>
   <p>人數 17 位：來賓 10 位（含灣島皇后與 Patty）、工作人員 7 位。</p>
   <p>步行時間是 Google 地圖時間再加 3 分鐘。</p>
-  <p id="ver">更新：2026-12-18（配色改用展覽主視覺）</p>
+  <p id="ver">更新：2026-12-19（集合地點改為電影公園洗手間前）</p>
 </footer>
 
 <script>
 var MAP='https://www.google.com/maps/search/?api=1&query=';
 var D=[
  {sec:'行前'},
- {s:'15:00',e:'15:30',t:'15:00',p:'電影公園',addr:'成都路、康定路口',q:'西門町電影主題公園',
+ {s:'15:00',e:'15:30',t:'15:00',p:'電影公園洗手間前',addr:'電影公園洗手間前',q:'西門町電影主題公園',
   c:['試麥克風與發射器'],
   f:['徐揚：15:00 前把 silent disco 發射器與耳機送到','耳機逐一開機對頻','準備報到名單、手舉牌（Diane 帶來）、行動電源、紅包袋','文創跟拍 2 位同時到']},
  {sec:'當天流程'},
- {s:'15:30',e:'15:40',t:'15:30～15:40',p:'電影公園：報到',addr:'成都路、康定路口',q:'西門町電影主題公園',
+ {s:'15:30',e:'15:40',t:'15:30～15:40',p:'電影公園洗手間前：報到',addr:'電影公園洗手間前',q:'西門町電影主題公園',
   c:['開場，說明今天怎麼走'],
   f:['報到、發耳機','<b>15:35</b> 打電話給還沒到的人']},
  {s:'15:40',e:'15:40',t:'15:40',p:'準時出發',
   c:['拿手舉牌帶頭'],
-  f:['押隊','<b>Diane</b> 留在電影公園等晚到的人，陪他直接走到紅包場']},
+  f:['押隊','<b>Diane</b> 留在電影公園洗手間前等晚到的人，陪他直接走到紅包場']},
  {w:'步行到萬年，約 400 公尺',s:'15:40',e:'15:49'},
  {s:'15:49',e:'15:52',t:'15:49～15:52',p:'萬年門口',q:'萬年商業大樓',
   c:['門口講 1980 年代 disco 開場'],
@@ -167,13 +167,13 @@ function tick(scroll){
     var days=Math.ceil((new Date(2026,11,22)-new Date(t.d.getFullYear(),t.d.getMonth(),t.d.getDate()))/864e5);
     L.textContent='12/22（二）';
     M.textContent=days>0?'還有 '+days+' 天':'活動已結束';
-    N.textContent='工作人員 15:00 到，15:30 集合，15:40 出發';
+    N.textContent='15:30 電影公園洗手間前集合，15:40 出發（工作人員 15:00 到）';
     return;
   }
   var cur=null,next=null;
   items.forEach(function(x){if(t.m>=x.s&&t.m<x.e)cur=x; if(!next&&x.s>t.m&&!x.d.w)next=x});
   items.forEach(function(x){var el=document.querySelector('.st[data-i="'+x.i+'"]');if(!el)return;if(x.e<=t.m)el.classList.add('done');if(cur&&x.i===cur.i)el.classList.add('cur')});
-  if(t.m<mins('15:00')){L.textContent='今天';M.textContent='15:00 電影公園';N.textContent='還有 '+(mins('15:00')-t.m)+' 分鐘'}
+  if(t.m<mins('15:00')){L.textContent='今天';M.textContent='15:00 電影公園洗手間前';N.textContent='還有 '+(mins('15:00')-t.m)+' 分鐘'}
   else if(t.m>=mins('19:30')){L.textContent='今天';M.textContent='收工，辛苦了';N.textContent=''}
   else{
     L.textContent='現在 '+hhmm(t.m);

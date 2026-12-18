@@ -1,5 +1,5 @@
 // 先抓新版，沒網路才用存起來的那份
-var C = 'rundown-1222-v2';
+var C = 'rundown-1222-v3';
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(C).then(function (c) { return c.addAll(['./', './index.html']); }));
   self.skipWaiting();

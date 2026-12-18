@@ -6,11 +6,11 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="12/22 rundown">
-<meta name="theme-color" content="#7A1F2B">
+<meta name="theme-color" content="#02BDFF">
 <title>12/22 BAR 台前導團 rundown（工作人員版）</title>
 <style>
-:root{--bg:#F6F1E7;--card:#FFFFFF;--ink:#1E1A17;--mute:#5E5246;--line:#DDD2C2;--acc:#7A1F2B;--accInk:#FFFFFF;--walk:#EFE8DA;--tbdBg:#FFF1C9;--tbdInk:#5A3B00;--chip:#EFE8DA}
-@media (prefers-color-scheme:dark){:root{--bg:#14110E;--card:#211C17;--ink:#F5EFE4;--mute:#CFC3B3;--line:#3A322A;--acc:#F0B95A;--accInk:#1B1408;--walk:#1B1713;--tbdBg:#4A3606;--tbdInk:#FFE9A8;--chip:#2C251E}}
+:root{--bg:#FFFFFF;--card:#FFFFFF;--ink:#000000;--mute:#333333;--line:#D9D9D9;--acc:#02BDFF;--accInk:#000000;--yel:#FFEE2A;--tbdBg:#E6E6E6;--tbdInk:#000000;--chip:#E6E6E6;--edge:#000000}
+@media (prefers-color-scheme:dark){:root{--bg:#000000;--card:#151515;--ink:#FFFFFF;--mute:#D0D0D0;--line:#3A3A3A;--tbdBg:#AEAEAE;--tbdInk:#000000;--chip:#333333;--edge:#AEAEAE}}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC","Heiti TC",sans-serif;font-size:18px;line-height:1.55;padding-bottom:env(safe-area-inset-bottom)}
@@ -18,33 +18,33 @@ header{padding:calc(14px + env(safe-area-inset-top)) 16px 8px}
 header .eb{font-size:14px;color:var(--mute);letter-spacing:1px}
 header h1{font-size:24px;line-height:1.3;margin-top:2px}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 12px 10px;border-bottom:1px solid var(--line)}
-.now{background:var(--acc);color:var(--accInk);border-radius:14px;padding:12px 16px}
+.now{background:var(--acc);color:var(--accInk);border-radius:28px 28px 28px 6px;padding:12px 18px;position:relative;overflow:hidden}.now::after{content:"";position:absolute;right:-26px;top:-26px;width:80px;height:80px;border-radius:50%;background:var(--yel)}.now>*{position:relative;z-index:1}
 .now .l{font-size:14px;font-weight:600}
 .now .m{font-size:22px;font-weight:700;line-height:1.3}
 .now .n{font-size:16px;margin-top:2px}
 .tabs{display:flex;gap:8px;margin-top:10px}
-.tabs button{flex:1;font:inherit;font-size:17px;font-weight:600;padding:11px 0;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);min-height:48px}
+.tabs button{flex:1;font:inherit;font-size:17px;font-weight:600;padding:11px 0;border-radius:24px;border:2px solid var(--edge);background:transparent;color:var(--ink);min-height:48px}
 .tabs button[aria-pressed="true"]{background:var(--acc);color:var(--accInk)}
-.hard{margin:14px 12px 4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
-.hard h2{font-size:15px;color:var(--mute);font-weight:600;margin-bottom:6px}
+.hard{margin:14px 12px 4px;background:var(--yel);color:#000;border-radius:24px;padding:12px 18px}
+.hard h2{font-size:15px;color:#000;font-weight:600;margin-bottom:6px}
 .hard ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
 .hard li{font-size:17px}
 .hard b{font-variant-numeric:tabular-nums;margin-right:6px}
 main{padding:6px 12px 40px}
-.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;scroll-margin-top:210px}
-.st.cur{border:3px solid var(--acc)}
-.st.done{opacity:.78}
+.st{background:var(--card);border:2px solid var(--edge);border-radius:24px;padding:14px 16px;margin-top:12px;scroll-margin-top:210px}
+.st.cur{background:var(--yel);border:3px solid #000;--ink:#000;--mute:#222;--line:#000;--chip:#FFFFFF;--edge:#000;color:#000}
+.st.done{opacity:.72}
 .st .t{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
 .st .p{font-size:20px;font-weight:700;margin-top:2px}
 .st .a{display:inline-block;margin-top:6px;font-size:16px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:6px 0}
 .st .row{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .st .who{display:inline-block;font-size:14px;font-weight:700;background:var(--chip);color:var(--ink);border-radius:6px;padding:1px 8px;margin-bottom:4px}
 .st ul{list-style:none}
-.st li{padding-left:16px;position:relative;margin:4px 0}
-.st li::before{content:"";position:absolute;left:2px;top:.68em;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.st li{padding-left:24px;position:relative;margin:4px 0}
+.st li::before{content:"";position:absolute;left:2px;top:.68em;width:7px;height:7px;border-radius:50%;background:var(--yel);border:2px solid var(--ink);width:9px;height:9px;top:.62em}
 .st li b{font-weight:700}
 .tbd{display:block;margin-top:10px;background:var(--tbdBg);color:var(--tbdInk);border-radius:10px;padding:8px 12px;font-size:16px;font-weight:600}
-.walk{margin:10px 6px 0;padding:6px 14px;font-size:16px;color:var(--mute);border-left:3px dashed var(--line)}
+.walk{margin:10px 6px 0;padding:6px 14px;font-size:16px;color:var(--mute);border-left:4px dashed #AEAEAE}
 .sec{margin:22px 6px 0;font-size:15px;color:var(--mute);font-weight:700;letter-spacing:1px}
 footer{padding:0 18px 40px;font-size:14px;color:var(--mute)}
 [hidden]{display:none!important}
@@ -83,7 +83,7 @@ footer{padding:0 18px 40px;font-size:14px;color:var(--mute)}
 <footer>
   <p>人數 17 位：來賓 10 位（含灣島皇后與 Patty）、工作人員 7 位。</p>
   <p>步行時間是 Google 地圖時間再加 3 分鐘。</p>
-  <p id="ver">更新：2026-12-18</p>
+  <p id="ver">更新：2026-12-18（配色改用展覽主視覺）</p>
 </footer>
 
 <script>
@@ -119,10 +119,10 @@ var D=[
  {w:'步行到無心戒酒，約 350 公尺',s:'17:23',e:'17:30'},
  {s:'17:30',e:'18:00',t:'17:30～18:00',p:'無心戒酒：接線，其他人自由活動',addr:'成都路 27 巷 4 號',q:'台北市萬華區成都路27巷4號',
   c:['進店接線，半小時內完成','黑膠器材 17:30 送到店裡'],
-  f:['<b>Nia、Diane</b> 跟 Chicano 進店協助接線','<b>徐揚</b> 在門口招呼，請大家先到附近逛逛，不進店','皇后與 Patty 進店，上四樓實驗室換裝（走樓梯）','<b>17:55</b> 大家回門口集合，點人數']},
+  f:['17:30 先進店 5 位：Chicano、皇后、Patty，加上 <b>Nia、Diane</b>（一位協助接線、一位機動，跟店家溝通桌椅）','<b>徐揚</b> 在門口招呼，請大家先到附近逛逛，不進店','皇后上四樓實驗室換裝（走樓梯），Patty 協助','<b>17:55</b> 大家回門口集合，點人數']},
  {s:'18:00',e:'18:50',t:'18:00～18:50',p:'無心戒酒一樓：開演',addr:'成都路 27 巷 4 號',q:'台北市萬華區成都路27巷4號',
   c:['<b>18:00 準時開演</b>，黑膠打碟、邊放邊講','中段皇后下樓，從 DJ 台附近開始，跟著音樂表演 5 到 10 分鐘'],
-  f:['18:00 入場、收耳機、帶位，入場後才點飲料','來賓 10 位：每人兩杯飲料加一份炸物','工作人員 7 位：每人一杯軟性飲料'],
+  f:['18:00 入場、收耳機、帶位，入場後才點飲料','來賓 10 位：每人兩杯酒品加一份炸物（約 700 元）','工作人員 7 位：每人一杯無酒精雞尾酒或軟性飲料（約 250 元）','費用當天結清'],
   tbd:'待定：皇后幾點下樓、跳哪幾首（歌曲確認後更新）'},
  {s:'18:50',e:'19:00',t:'18:50～19:00',p:'謝幕、合照',
   c:['謝幕、合照'],
